@@ -483,7 +483,7 @@ public static class BuildGalaxyTable
             ["PinballTable/Gameplay/Target_Java_01/RewardLabel"] = "COMÈTE",
             ["PinballTable/Gameplay/Target_Projet_01/RewardLabel"] = "SUPERNOVA",
             ["PinballTable/Gameplay/Target_Cafe_01/RewardLabel"] = "ORION",
-            ["PinballTable/Gameplay/Matieres_Integration/Matières"] = "ÉTOILES",
+            ["PinballTable/Gameplay/Matieres_Integration/Matières"] = "ÉTOILES À ALLUMER",
             ["PinballTable/Gameplay/Objectifs_Integration/Objectifs"] = "OBJECTIFS",
             ["PinballTable/Rails/MechanismRevision/LockLegend"] = "SAS / LOCK",
             ["PinballTable/Rails/MechanismRevision/MagnetLegend"] = "AIMANT • ORION",
@@ -513,6 +513,12 @@ public static class BuildGalaxyTable
             text.text = pair.Value;
             EditorUtility.SetDirty(text);
         }
+
+        // Les libellés hérités « Matières » et « Objectifs » occupent exactement la même
+        // position dans la scène Vosges : superposés, ils forment un texte illisible.
+        // Galaxie n'en garde qu'un, explicite, et désactive l'autre.
+        SetActive(scene, "PinballTable/Gameplay/Objectifs_Integration/Objectifs", false);
+        SetTextColor(scene, "PinballTable/Gameplay/Matieres_Integration/Matières", new Color32(246, 196, 96, 255));
 
         // Quelques accents de couleur pour détacher les libellés du fond spatial.
         SetTextColor(scene, "PinballTable/VosgesPresentation/Brand", new Color32(246, 196, 96, 255));

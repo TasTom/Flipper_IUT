@@ -25,7 +25,7 @@ Ce projet a été réalisé en C# avec le moteur de jeu Unity (URP). L'objectif 
 - Système de score dynamique avec combos, multiplicateurs et bonus de fin de bille.
 - Architecture multi-scènes gérant la progression entre les tables.
 - Menu principal avec sauvegarde locale du meilleur score et classement mondial.
-- Options de pause : volume, retour au menu, sortie et remappage des touches.
+- Options (menu principal et pause) : volume, difficulté (Novice / Standard / Expert, mémorisée), remappage des touches, retour au menu et sortie.
 - Support du clavier et de la borne xin-mo (flippers et lanceur).
 - Cartes d'instructions directement intégrées sur la table (apron).
 
@@ -94,7 +94,7 @@ Les paramètres principaux peuvent être ajustés directement depuis l'inspecteu
 
 3. **Tolérance du Tilt et billes bonus :**
    Fichiers `Assets/Config/Difficulte_Novice.asset`, `Difficulte_Standard.asset` et `Difficulte_Expert.asset`.
-   Ajustent le nombre de secousses autorisées, la vitesse maximale de la bille et les paliers d'extra ball.
+   Ajustent le nombre de secousses autorisées, la vitesse maximale de la bille et les paliers d'extra ball. Le niveau actif se choisit dans **Options** et il est conservé dans `PlayerPrefs` (`VosgesTilt_Difficulty`).
 
 ---
 

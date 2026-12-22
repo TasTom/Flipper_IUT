@@ -1,7 +1,7 @@
 # Vosges Mania - Flipper 3D
 
-Projet de flipper 3D développé sous Unity (Universal Render Pipeline) dans le cadre du BUT Informatique. 
-Le jeu propose une expérience d'arcade articulée autour de plusieurs niveaux thématiques (Campus IUT, Forêt vosgienne, Industries), un système de score avec multiplicateurs et une gestion complète du cycle de partie.
+Projet de flipper 3D développé sous **Unity 6000.6.0f1 + URP 17.6.0** dans le cadre du BUT Informatique.
+Le jeu propose une expérience d'arcade articulée autour de deux tables thématiques (Campus & Forêt vosgienne sur `VosgesMania`, puis l'Atelier des Vosges sur `Industries`), un système de score avec multiplicateurs, un classement mondial en ligne (Top 100) et une gestion complète du cycle de partie.
 
 ---
 
@@ -12,7 +12,8 @@ Le jeu propose une expérience d'arcade articulée autour de plusieurs niveaux t
 3. [Fonctionnalités et règles du jeu](#fonctionnalités-et-règles-du-jeu)
 4. [Configuration et équilibrage](#configuration-et-équilibrage)
 5. [Installation et exécution](#installation-et-exécution)
-6. [Auteurs](#auteurs)
+6. [Classement en ligne et modération](#classement-en-ligne-et-modération)
+7. [Auteurs](#auteurs)
 
 ---
 
@@ -23,23 +24,28 @@ Ce projet a été réalisé en C# avec le moteur de jeu Unity (URP). L'objectif 
 - Physique réaliste de la bille et des batteurs.
 - Système de score dynamique avec combos, multiplicateurs et bonus de fin de bille.
 - Architecture multi-scènes gérant la progression entre les tables.
-- Menu principal avec sauvegarde locale du meilleur score.
+- Menu principal avec sauvegarde locale du meilleur score et classement mondial.
+- Options de pause : volume, retour au menu, sortie et remappage des touches.
+- Support du clavier et de la borne xin-mo (flippers et lanceur).
 - Cartes d'instructions directement intégrées sur la table (apron).
 
 ---
 
 ## 2. Commandes du jeu
 
-Les contrôles sont configurés pour un clavier AZERTY :
+Les contrôles par défaut sont configurables dans **Options** depuis le menu principal ou la pause :
 
 | Action | Touche |
 | :--- | :--- |
-| **Batteur gauche** | `Q` |
+| **Batteur gauche** | `Q` ou `A` |
 | **Batteur droit** | `D` |
-| **Lanceur de bille (Plunger)** | `Espace` (maintenir pour jauger la force) |
+| **Batteur secondaire** | `E` ou `R` (quand la table en possède un) |
+| **Lanceur de bille (Plunger)** | `Espace` (maintenir pour jauger la force, relâcher pour lancer) |
+| **Tilt gauche / droite** | Flèches `←` / `→` (disposition alternative : `A` / `D`) |
 | **Pause** | `Échap` |
+| **Valider / Rejouer** | `Entrée` |
 
-*Note : Les commandes sont également consultables directement dans le jeu depuis le bouton "Contrôles" du menu principal et sur la plaque de gauche du flipper.*
+*Note : Les commandes sont également consultables directement dans le jeu depuis le bouton "Options" du menu principal et sur la plaque de gauche du flipper.*
 
 ---
 
@@ -52,11 +58,11 @@ Les contrôles sont configurés pour un clavier AZERTY :
 
 ### Progression entre les niveaux
 La progression ne dépend pas uniquement de la perte des billes, mais du score accumulé :
-- **Table 1 : Neutral (Campus & Forêt)**
+- **Table 1 : Vosges Mania — Campus & Forêt** (`Assets/Scenes/VosgesMania.unity`)
   - Cibles simples, cibles matières, bumpers et rampes spécifiques (Vosges et IUT).
-  - **Palier de passage :** 1 500 000 points.
+  - **Palier de passage :** 2 000 000 points.
   - Dès que le score atteint ce palier, la porte de progression (`ScoreProgressionGate`) déclenche automatiquement la transition vers la table suivante.
-- **Table 2 : Industries (Atelier des Vosges)**
+- **Table 2 : Industries — Atelier des Vosges** (`Assets/Scenes/Industries.unity`)
   - Deuxième environnement avec barème et contraintes de jeu plus exigeants.
 
 ### Système de score et combos
@@ -68,34 +74,38 @@ La progression ne dépend pas uniquement de la perte des billes, mais du score a
 ---
 
 ### Points clés de conception :
-- **Persistance du record :** Le meilleur score est sauvegardé localement via l'API `PlayerPrefs` (`VosgesTilt_HighScore`) et synchronisé automatiquement sur le HUD et le menu principal.
-- **ScriptableObjects :** Le barème des points (`ScoreConfig`) et les paramètres de niveau (`ProgressionConfig`) sont isolés du code dans des fichiers `.asset`, permettant d'ajuster l'équilibrage sans recompiler le projet.
+- **Persistance du record :** Le meilleur score est sauvegardé localement via l'API `PlayerPrefs` (`VosgesTilt_HighScore`) et synchronisé automatiquement sur le HUD, le fronton et le menu principal.
+- **Classement mondial :** À la fin d'une partie, le joueur peut saisir trois lettres (A–Z) pour inscrire son score dans le Top 100 en ligne. Les pseudos insultants sont refusés et les anciennes entrées offensantes sont masquées.
+- **ScriptableObjects :** Le barème des points (`ScoreConfig`), la progression (`ProgressionConfig`), les difficultés (`DifficultyConfig`) et les réglages audio/mécaniques sont isolés du code dans des fichiers `.asset`, permettant d'ajuster l'équilibrage sans recompiler le projet.
 
 ---
 
-## 5. Configuration et équilibrage
+## 4. Configuration et équilibrage
 
 Les paramètres principaux peuvent être ajustés directement depuis l'inspecteur Unity :
 
 1. **Seuil de changement de niveau :**  
    Fichier `Assets/Resources/Progression/ProgressionConfig.asset`  
-   Variable : `Score Threshold` (par défaut fixé à `1 500 000`).
+   Variable : `Score Threshold` (par défaut `2 000 000`).
 
 2. **Valeur des points par élément :**  
    Fichier `Assets/Config/NeutralScore.asset`  
-   Contient la table des gains pour chaque cible, rampe, bumper et bonus de multiball.
+   Contient la table des gains pour chaque cible, rampe, bumper, combo et bonus de multiball.
 
-3. **Tolérance du Tilt et billes bonus :**  
-   Fichiers `Assets/Config/Difficulte_*.asset`  
-   Ajuste le nombre de secousses autorisées avant pénalité et le palier d'extra ball.
+3. **Tolérance du Tilt et billes bonus :**
+   Fichiers `Assets/Config/Difficulte_Novice.asset`, `Difficulte_Standard.asset` et `Difficulte_Expert.asset`.
+   Ajustent le nombre de secousses autorisées, la vitesse maximale de la bille et les paliers d'extra ball.
 
 ---
 
-## 6. Installation et exécution
+## 5. Installation et exécution
 
 ### Prérequis
-- **Unity 2022.3 LTS** (ou version compatible supportant URP).
-- Module de compilation correspondant à votre OS (Windows / macOS / Linux).
+- **Unity 6000.6.0f1** avec le module WebGL et/ou Windows installé.
+- **Git LFS** : les modèles, textures et polices sont suivis en LFS. Après le clone, exécuter :
+  ```bash
+  git lfs pull
+  ```
 
 ### Lancement du projet dans l'éditeur
 1. Cloner le dépôt :
@@ -104,11 +114,24 @@ Les paramètres principaux peuvent être ajustés directement depuis l'inspecteu
    ```
 2. Ouvrir **Unity Hub**, cliquer sur **Add** et sélectionner le dossier racine du projet.
 3. Vérifier la configuration des scènes dans **File > Build Settings...** :
-   - Index `0` : `Assets/Scenes/Main.unity`
-   - Index `1` : `Assets/Scenes/MainMenu.unity`
+   - Index `0` : `Assets/Scenes/MainMenu.unity`
+   - Index `1` : `Assets/Scenes/Main.unity`
    - Index `2` : `Assets/Scenes/VosgesMania.unity`
    - Index `3` : `Assets/Scenes/Industries.unity`
 4. Ouvrir la scène `MainMenu` et lancer le mode **Play**.
+5. Pour un build WebGL : menu **Pinball > WebGL > Build Vosges Mania** (ou `-executeMethod BuildWebGL.BuildFromCommandLine` en batchmode).
+
+---
+
+## 6. Classement en ligne et modération
+
+Le classement est hébergé sur Supabase. Les migrations SQL sont dans [`supabase/migrations/`](supabase/migrations/) et doivent être appliquées dans l'ordre :
+
+- `20261123070000_flipper_scores.sql` : table des scores et Top 100.
+- `20261123163000_flipper_run_tickets.sql` : tickets de partie et contrôles anti-triche.
+- `20261222120000_flipper_initials_moderation.sql` : liste des pseudos interdits, masquage des anciennes entrées offensantes en `XXX` et rejet côté serveur des nouvelles soumissions insultantes.
+
+Le client applique la même validation avant l'envoi (message explicite et bouton désactivé) et masque les entrées offensantes reçues de l'ancien classement, même si la migration SQL n'a pas encore été déployée.
 
 ---
 

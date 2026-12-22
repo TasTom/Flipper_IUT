@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -8,9 +9,21 @@ using UnityEngine.Networking;
 internal static class OnlineScores
 {
     internal const int Limit = 100;
+    internal const string MaskedInitials = "XXX";
     private const string Endpoint = "https://wgwiquzdppexpgjxzgcl.supabase.co/rest/v1/rpc/";
     // Clé publiable Supabase : seules les fonctions SQL accordées à anon sont accessibles.
     private const string PublishableKey = "sb_publishable_exzNw1nQBzMT0OHLlbMUrA_nhDdf4g8";
+
+    // Trois lettres seulement : on bloque les insultes, grossièretés et injures
+    // courantes plutôt qu'une liste de sous-chaînes (impossible ici).
+    private static readonly HashSet<string> BlockedInitials = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "ASS", "BIT", "COK", "CON", "CUL", "CUM", "DIC", "ENC", "FAG", "FDP",
+        "FTG", "FUC", "FUK", "HOE", "JIZ", "KKK", "KYS", "MER", "NIG", "NTM",
+        "NUL", "NUT", "PDS", "PED", "PUT", "SAL", "SEX", "SUC", "TDC", "TIT",
+        MaskedInitials,
+    };
+
     internal static string RunTicket { get; private set; }
     private static Guid pendingRun;
 
@@ -33,7 +46,7 @@ internal static class OnlineScores
             if (run != pendingRun) yield break;
 
             if (request.result == UnityWebRequest.Result.Success &&
-                Guid.TryParse(request.downloadHandler.text.Trim().Trim('"'), out var ticket))
+                Guid.TryParse((request.downloadHandler?.text ?? string.Empty).Trim().Trim('"'), out var ticket))
                 RunTicket = ticket.ToString();
         }
 
@@ -45,14 +58,14 @@ internal static class OnlineScores
     [Serializable]
     internal sealed class Entry
     {
-        public string initials;
-        public int score;
+        public string initials = string.Empty;
+        public int score = 0;
     }
 
     [Serializable]
     private sealed class Entries
     {
-        public Entry[] items;
+        public Entry[] items = Array.Empty<Entry>();
     }
 
     [Serializable]
@@ -64,12 +77,16 @@ internal static class OnlineScores
     }
 
     internal static bool Qualifies(int score, Entry[] ranking)
-        => score > 0 && (ranking.Length < Limit || score > ranking[Limit - 1].score);
+        => score > 0 && ranking != null && (ranking.Length < Limit || score > ranking[Limit - 1].score);
 
     internal static bool ValidInitials(string value)
-        => value != null && value.Length == 3 && Letter(value[0]) && Letter(value[1]) && Letter(value[2]);
+        => value != null && value.Length == 3 && Letter(value[0]) && Letter(value[1]) && Letter(value[2])
+           && !BlockedInitials.Contains(value);
 
     internal static bool Letter(char value) => value >= 'A' && value <= 'Z';
+
+    /// <summary>Remplace un pseudo invalide ou insultant venu de l'ancien classement.</summary>
+    internal static string SanitizeInitials(string value) => ValidInitials(value) ? value : MaskedInitials;
 
     internal static IEnumerator Fetch(Action<Entry[]> finished)
     {
@@ -82,6 +99,13 @@ internal static class OnlineScores
             try
             {
                 entries = JsonUtility.FromJson<Entries>("{\"items\":" + request.downloadHandler.text + "}")?.items;
+                if (entries != null)
+                {
+                    foreach (var entry in entries)
+                    {
+                        if (entry != null) entry.initials = SanitizeInitials(entry.initials);
+                    }
+                }
             }
             catch (ArgumentException)
             {
@@ -91,18 +115,28 @@ internal static class OnlineScores
         finished(entries);
     }
 
-    internal enum SubmissionResult { Accepted, OutsideTop, Rejected, Unavailable }
+    internal enum SubmissionResult { Accepted, OutsideTop, RejectedInitials, Rejected, Unavailable }
 
     internal static IEnumerator Submit(string runId, string initials, int score, Action<SubmissionResult> finished)
     {
+        if (string.IsNullOrEmpty(runId) || !ValidInitials(initials))
+        {
+            finished(SubmissionResult.RejectedInitials);
+            yield break;
+        }
+
         string body = JsonUtility.ToJson(new Submission { p_run_id = runId, p_initials = initials, p_score = score });
         using var request = JsonRequest("flipper_submit_score", body);
         yield return request.SendWebRequest();
-        string response = request.downloadHandler.text.Trim();
+        string response = request.downloadHandler?.text?.Trim() ?? string.Empty;
         if (request.result == UnityWebRequest.Result.Success && bool.TryParse(response, out bool accepted))
             finished(accepted ? SubmissionResult.Accepted : SubmissionResult.OutsideTop);
+        else if (request.responseCode == 400)
+            finished(response.IndexOf("initials", StringComparison.OrdinalIgnoreCase) >= 0
+                ? SubmissionResult.RejectedInitials
+                : SubmissionResult.Rejected);
         else
-            finished(request.responseCode == 400 ? SubmissionResult.Rejected : SubmissionResult.Unavailable);
+            finished(SubmissionResult.Unavailable);
     }
 
     private static UnityWebRequest JsonRequest(string function, string body)

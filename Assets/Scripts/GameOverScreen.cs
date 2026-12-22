@@ -44,10 +44,17 @@ public class GameOverScreen : MonoBehaviour
 
     private void Subscribe()
     {
-        if (GameManager.Instance == null) { return; }
-        GameManager.Instance.StateChanged -= OnStateChanged;
-        GameManager.Instance.StateChanged += OnStateChanged;
-        OnStateChanged(GameManager.Instance.State);
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.StateChanged -= OnStateChanged;
+            GameManager.Instance.StateChanged += OnStateChanged;
+            OnStateChanged(GameManager.Instance.State);
+        }
+        if (ScoreManager.Instance != null)
+        {
+            ScoreManager.Instance.HighScoreChanged -= OnHighScoreChanged;
+            ScoreManager.Instance.HighScoreChanged += OnHighScoreChanged;
+        }
     }
 
     private void OnDisable()
@@ -55,6 +62,20 @@ public class GameOverScreen : MonoBehaviour
         if (GameManager.Instance != null)
         {
             GameManager.Instance.StateChanged -= OnStateChanged;
+        }
+        if (ScoreManager.Instance != null)
+        {
+            ScoreManager.Instance.HighScoreChanged -= OnHighScoreChanged;
+        }
+    }
+
+    // Le record est validé juste après le passage en GameOver : sans cet abonnement,
+    // le panneau afficherait encore l'ancien record au moment où il s'ouvre.
+    private void OnHighScoreChanged(int highScore)
+    {
+        if (panel != null && panel.activeSelf)
+        {
+            Rafraichir();
         }
     }
 

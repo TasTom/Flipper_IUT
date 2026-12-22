@@ -10,6 +10,8 @@ using UnityEngine.UI;
 public sealed class OnlineScoresPanel : MonoBehaviour
 {
     private const int PageSize = 10;
+    private const string InitialsHint = "Saisis trois lettres de A à Z.";
+    private const string InitialsRejected = "Ce pseudo est refusé. Choisis trois autres lettres.";
     private RectTransform card;
     private GameObject overlay;
     private TMP_Text title, status, ranks, names, scores, pageLabel;
@@ -131,9 +133,10 @@ public sealed class OnlineScoresPanel : MonoBehaviour
         for (int i = page * PageSize; i < Mathf.Min(count, (page + 1) * PageSize); i++)
         {
             string line = i % PageSize == 0 ? "" : "\n";
+            var entry = entries[i];
             ranks.text += line + (i + 1).ToString("00");
-            names.text += line + entries[i].initials;
-            scores.text += line + entries[i].score.ToString("N0");
+            names.text += line + (entry != null ? entry.initials : OnlineScores.MaskedInitials);
+            scores.text += line + (entry != null ? entry.score : 0).ToString("N0");
         }
     }
 
@@ -165,7 +168,7 @@ public sealed class OnlineScoresPanel : MonoBehaviour
     private void ShowEntryForm()
     {
         title.text = "TOP 100 MONDIAL";
-        status.text = "Saisis trois lettres de A à Z.";
+        status.text = InitialsHint;
         var field = PauseMenu.Rect("Pseudo", card, new Vector2(0, -66), new Vector2(166, 52));
         UiTheme.Round(field.gameObject.AddComponent<Image>(), UiTheme.Surface, 12);
         var value = PauseMenu.Text(field, "", Vector2.zero, new Vector2(148, 48), 32, UiTheme.Cream, font: UiTheme.NumberFont);
@@ -183,10 +186,25 @@ public sealed class OnlineScoresPanel : MonoBehaviour
         };
         submit = MakeButton("Enregistrer", new Vector2(-137, -135), 195, Submit);
         submit.interactable = false;
-        initials.onValueChanged.AddListener(text => submit.interactable = OnlineScores.ValidInitials(text));
+        initials.onValueChanged.AddListener(OnInitialsChanged);
         initials.onSubmit.AddListener(_ => Submit());
         Select(initials.gameObject);
         initials.ActivateInputField();
+    }
+
+    private void OnInitialsChanged(string text)
+    {
+        if (busy) return;
+        bool valid = OnlineScores.ValidInitials(text);
+        if (submit != null) submit.interactable = valid;
+        if (valid)
+        {
+            if (status.text == InitialsHint || status.text == InitialsRejected) status.text = "";
+        }
+        else
+        {
+            status.text = text != null && text.Length == 3 ? InitialsRejected : InitialsHint;
+        }
     }
 
     private void Submit()
@@ -206,8 +224,18 @@ public sealed class OnlineScoresPanel : MonoBehaviour
             if (result == OnlineScores.SubmissionResult.Unavailable)
             {
                 status.text = "Connexion interrompue. Réessaie l’envoi.";
-                submit.interactable = true;
+                submit.interactable = OnlineScores.ValidInitials(initials.text);
                 Select(submit.gameObject);
+                return;
+            }
+            if (result == OnlineScores.SubmissionResult.RejectedInitials)
+            {
+                submittedInitials = null;
+                initials.interactable = true;
+                status.text = InitialsRejected;
+                submit.interactable = false;
+                Select(initials.gameObject);
+                initials.ActivateInputField();
                 return;
             }
             status.text = result switch

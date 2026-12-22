@@ -172,3 +172,6 @@ LightingData.asset     binary
 
 # Assemblys tiers nécessaires au build WebGL : stockage Git direct (hors quota LFS)
 Assets/Plugins/VPE-WebGL/*.dll -filter -diff -merge -text
+
+# Visuels générés de la table Galaxie (~2,6 Mo) : stockage Git direct (hors quota LFS)
+Assets/Art/Galaxie/*.png -filter -diff -merge -text

@@ -181,7 +181,7 @@ public class MissionManager : MonoBehaviour
 
         if (missions == null || missions.Length == 0)
         {
-            missions = ValeursParDefaut();
+            missions = DefaultMissionsFor(gameObject.scene.name);
         }
 
         if (missionText == null)
@@ -211,10 +211,96 @@ public class MissionManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Tableau par défaut selon la table jouée. Vosges Mania garde le parcours du GDD ;
+    /// Galaxie utilise les mêmes mécaniques avec ses propres objectifs.
+    /// </summary>
+    internal static Mission[] DefaultMissionsFor(string sceneName)
+    {
+        return sceneName == "Galaxie" ? ValeursGalaxie() : ValeursParDefaut();
+    }
+
+    /// <summary>Le parcours de la table Galaxie : même structure que le GDD, thème spatial.</summary>
+    internal static Mission[] ValeursGalaxie()
+    {
+        return new[]
+        {
+            new Mission
+            {
+                nom = "DÉCOLLAGE",
+                objectif = "RÉUSSIR LA RAMPE NÉBULEUSE",
+                but = MissionGoal.Rampe,
+                cible = "Ramp_Vosges_In",
+                quantite = 1,
+                recompense = 10000
+            },
+            new Mission
+            {
+                nom = "CONSTELLATION",
+                objectif = "TOUCHER LES CIBLES SIRIUS",
+                but = MissionGoal.Groupe,
+                cible = "Matieres",
+                quantite = 0,
+                recompense = 25000,
+                multiplicateur = 2
+            },
+            new Mission
+            {
+                nom = "PLUIE D'ÉTOILES",
+                objectif = "TOUCHER LA CIBLE ORION",
+                but = MissionGoal.Groupe,
+                cible = "Cafe",
+                quantite = 0,
+                recompense = 15000
+            },
+            new Mission
+            {
+                nom = "COMÈTE DE FEU",
+                objectif = "TOUCHER LA CIBLE COMÈTE",
+                but = MissionGoal.Groupe,
+                cible = "Java",
+                quantite = 0,
+                recompense = 25000
+            },
+            new Mission
+            {
+                nom = "TROU DE VER",
+                objectif = "RÉUSSIR L'ORBITE 3 FOIS",
+                but = MissionGoal.LoopAt,
+                cible = "Loop_At_Entry",
+                quantite = 3,
+                recompense = 35000
+            },
+            new Mission
+            {
+                nom = "SUPERNOVA",
+                objectif = "TOUCHER LA CIBLE SUPERNOVA",
+                but = MissionGoal.Groupe,
+                cible = "Projet",
+                quantite = 0,
+                recompense = 50000,
+                debloqueLeBoss = true
+            },
+            new Mission
+            {
+                nom = "TROU NOIR",
+                objectif = "RÉUSSIR L'OBJECTIF DU BOSS",
+                but = MissionGoal.Boss,
+                cible = "Boss_ProjetFinal",
+                quantite = 1,
+                recompense = 0
+            }
+        };
+    }
+
+    private bool IsGalaxyScene => gameObject.scene.name == "Galaxie";
+
+    private string FinalEventName => IsGalaxyScene ? "ALIGNEMENT GALACTIQUE" : "NUIT DE L'INFO";
+
+    /// <summary>
     /// Le tableau §Missions du GDD, en dur. Sert de repli quand la scène n'en porte pas — ce qui
     /// est le cas tant que les ScriptableObjects `*Config` ne sont pas écrits.
     /// </summary>
-    private static Mission[] ValeursParDefaut()
+    internal static Mission[] ValeursParDefaut()
     {
         return new[]
         {
@@ -549,12 +635,12 @@ public class MissionManager : MonoBehaviour
                 GameManager.Instance.AddScore(nuitDeLInfoScore);
             }
 
-            GameManager.Instance.ShowMessage("NUIT DE L'INFO", 3f);
+            GameManager.Instance.ShowMessage(FinalEventName, 3f);
         }
 
         // L'annonce passe par l'événement, comme la progression : l'affichage qui la montre
         // choisit son texte, ce script ne connaît aucun écran.
-        Announced?.Invoke("NUIT DE L'INFO");
+        Announced?.Invoke(FinalEventName);
 
         if (MultiballManager.Instance != null)
         {
@@ -618,7 +704,7 @@ public class MissionManager : MonoBehaviour
         if (m == null)
         {
             missionText.text = nuitDeLInfoTriggered
-                ? "NUIT DE L'INFO DÉCLENCHÉE !"
+                ? (IsGalaxyScene ? "ALIGNEMENT GALACTIQUE DÉCLENCHÉ !" : "NUIT DE L'INFO DÉCLENCHÉE !")
                 : "MISSIONS TERMINÉES";
             return;
         }

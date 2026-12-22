@@ -20,7 +20,19 @@ public enum MissionGoal
     LoopAt,
 
     /// <summary>Objectif du boss (GDD §Boss : « Projet Final / Bug Critique »).</summary>
-    Boss
+    Boss,
+
+    /// <summary>Compléter une série de rollovers (voies du haut).</summary>
+    Serie,
+
+    /// <summary>Faire tourner le spinner un certain nombre de fois.</summary>
+    Spinner,
+
+    /// <summary>Traverser le trou de ver un certain nombre de fois.</summary>
+    Portail,
+
+    /// <summary>Déclencher l'alignement des trois soleils et la supernova.</summary>
+    Supernova
 }
 
 /// <summary>
@@ -246,37 +258,37 @@ public class MissionManager : MonoBehaviour
             new Mission
             {
                 nom = "PLUIE D'ÉTOILES",
-                objectif = "TOUCHER LA CIBLE ORION",
-                but = MissionGoal.Groupe,
-                cible = "Cafe",
-                quantite = 0,
+                objectif = "COMPLÉTER LES VOIES STELLAIRES",
+                but = MissionGoal.Serie,
+                cible = "TopLanes",
+                quantite = 1,
                 recompense = 15000
             },
             new Mission
             {
                 nom = "COMÈTE DE FEU",
-                objectif = "TOUCHER LA CIBLE COMÈTE",
-                but = MissionGoal.Groupe,
-                cible = "Java",
-                quantite = 0,
+                objectif = "FAIRE TOURNER LE SPINNER 3 FOIS",
+                but = MissionGoal.Spinner,
+                cible = "Spinner",
+                quantite = 3,
                 recompense = 25000
             },
             new Mission
             {
                 nom = "TROU DE VER",
-                objectif = "RÉUSSIR L'ORBITE 3 FOIS",
-                but = MissionGoal.LoopAt,
-                cible = "Loop_At_Entry",
-                quantite = 3,
+                objectif = "TRAVERSER LE TROU DE VER 2 FOIS",
+                but = MissionGoal.Portail,
+                cible = "TrouDeVer",
+                quantite = 2,
                 recompense = 35000
             },
             new Mission
             {
                 nom = "SUPERNOVA",
-                objectif = "TOUCHER LA CIBLE SUPERNOVA",
-                but = MissionGoal.Groupe,
-                cible = "Projet",
-                quantite = 0,
+                objectif = "ALIGNER LES TROIS SOLEILS",
+                but = MissionGoal.Supernova,
+                cible = "AlignementSolaire",
+                quantite = 1,
                 recompense = 50000,
                 debloqueLeBoss = true
             },
@@ -542,6 +554,39 @@ public class MissionManager : MonoBehaviour
         }
 
         progress = Mathf.Min(progress + 1, ActiveRequired);
+
+        ProgressChanged?.Invoke(progress, ActiveRequired);
+        UpdateMissionUI();
+
+        if (progress >= ActiveRequired)
+        {
+            CompleteActiveMission();
+        }
+    }
+
+    /// <summary>
+    /// Une série de voies du haut vient d'être complétée. Utilisé par la mission « Pluie d'étoiles »
+    /// de Galaxie, dont le but est de compléter les voies stellaires.
+    /// </summary>
+    public void NotifyRolloverSeriesCompleted() => NotifySpecialProgress(MissionGoal.Serie, 1);
+
+    /// <summary>Le spinner vient d'être frappé. Chaque impact compte pour la mission « Comète de feu ».</summary>
+    public void NotifySpinnerHit() => NotifySpecialProgress(MissionGoal.Spinner, 1);
+
+    /// <summary>La bille vient de traverser le trou de ver de Galaxie.</summary>
+    public void NotifyWormholeCompleted() => NotifySpecialProgress(MissionGoal.Portail, 1);
+
+    /// <summary>Les trois soleils sont alignés : la supernova vient de se déclencher.</summary>
+    public void NotifySupernovaTriggered() => NotifySpecialProgress(MissionGoal.Supernova, 1);
+
+    private void NotifySpecialProgress(MissionGoal goal, int amount)
+    {
+        if (Active == null || Active.but != goal)
+        {
+            return;
+        }
+
+        progress = Mathf.Min(progress + Mathf.Max(1, amount), ActiveRequired);
 
         ProgressChanged?.Invoke(progress, ActiveRequired);
         UpdateMissionUI();

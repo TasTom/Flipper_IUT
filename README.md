@@ -68,9 +68,15 @@ La progression ne dépend pas uniquement de la perte des billes, mais du score a
 
 - **Table Galaxie — Odyssée Galactique** (`Assets/Scenes/Galaxie.unity`)
   - Accessible directement depuis le bouton **GALAXIE** du menu principal, indépendamment de la progression Vosges Mania → Industries.
-  - Sept missions : Décollage (rampe Nébuleuse), Constellation (cibles Sirius / Véga / Rigel), Pluie d'étoiles (Orion), Comète de feu (Comète), Trou de ver (orbite ×3), Supernova (débloque le Trou Noir), Trou Noir (boss) puis Alignement galactique.
+  - **Mécaniques originales, absentes des autres tables** :
+    - **Alignement des trois soleils → Supernova** : toucher les bumpers doré, cyan et magenta allume leurs balises autour de la planète. Les trois alignés déclenchent une Supernova (bonus, multiplicateur en hausse, puis bonus à chaque coup de bumper pendant 12 s).
+    - **Trou de ver** : franchir l'entrée du loop téléporte la bille vers la sortie opposée avec une impulsion orbitale, sous deux anneaux lumineux cyan et magenta.
+    - **Comète de feu** : le spinner alimente une mission dédiée (3 impacts).
+    - **Pluie d'étoiles** : compléter les trois voies stellaires du haut.
+  - Sept missions : Décollage (rampe Nébuleuse), Constellation (cibles Sirius / Véga / Rigel), Pluie d'étoiles (voies stellaires), Comète de feu (spinner ×3), Trou de ver (portail ×2), Supernova (alignement des soleils, débloque le Trou Noir), Trou Noir (boss) puis Alignement galactique.
+  - **Ambiance spatiale originale** : boucle musicale synthétisée de 32 s (`Assets/Audio/Galaxie/AmbianceGalaxie.wav`) propre à Galaxie.
   - Mêmes contrôles clavier / borne que Vosges Mania ; difficulté et options partagées.
-  - La scène est régénérable via **Flipper > Galaxie > Construire la table Galaxie** et les visuels via `python Tools/galaxie/generate_art.py`.
+  - La scène est régénérable via **Flipper > Galaxie > Construire la table Galaxie**, les visuels via `python Tools/galaxie/generate_art.py` et l'ambiance via `python Tools/galaxie/generate_audio.py`.
 
 ### Système de score et combos
 - **Multiplicateur global :** Peut monter jusqu'à ×5 en enchaînant les rampes ou en complétant des séries de cibles.

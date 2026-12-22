@@ -514,9 +514,9 @@ def main():
     print("écrit", os.path.join(OUT, "GalaxieControlsCard.png"))
 
     build_card("ODYSSÉE GALACTIQUE", [
-        ("6 ÉTOILES", "À ALLUMER"),
-        ("2 ORBITES", "À ENCHAÎNER"),
-        ("3 BILLES", "POUR EXPLORER"),
+        ("3 SOLEILS", "ALIGNER PUIS SUPERNOVA"),
+        ("TROU DE VER", "TRAVERSER L'ORBITE"),
+        ("SPINNER", "ALLUMER LA COMÈTE"),
         ("TROU NOIR", "OBJECTIF FINAL"),
     ], os.path.join(OUT, "GalaxieRulesCard.png"))
     print("écrit", os.path.join(OUT, "GalaxieRulesCard.png"))

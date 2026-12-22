@@ -21,6 +21,8 @@ public class PauseMenu : MonoBehaviour
     private Action confirmedExit;
     private Slider music;
     private TMP_Text volumeText, feedback;
+    private Button difficultyButton;
+    private TMP_Text difficultyLabel;
     private readonly TMP_Text[] keyLabels = new TMP_Text[Labels.Length];
     private readonly Button[] rebindButtons = new Button[Labels.Length];
     private Button resume, reset;
@@ -116,26 +118,26 @@ public class PauseMenu : MonoBehaviour
         veil.anchorMin = Vector2.zero;
         veil.anchorMax = Vector2.one;
         veil.gameObject.AddComponent<Image>().color = new Color(.01f, .025f, .032f, .80f);
-        float height = standalone ? 664f : 802f;
-        float offset = (height - 664f) / 2f;
+        float height = standalone ? 712f : 850f;
+        float offset = (height - 712f) / 2f;
         var card = Rect("Panneau", veil, Vector2.zero, new Vector2(650, height));
         settingsCard = card.gameObject;
         card.localRotation = cardRotation;
         UiTheme.Round(card.gameObject.AddComponent<Image>(), UiTheme.Ink, 28);
 
-        var body = Rect("Réglages", card, new Vector2(0, offset), new Vector2(650, 664));
+        var body = Rect("Réglages", card, new Vector2(0, offset), new Vector2(650, 712));
         BuildSettings(body);
         if (!standalone) BuildExitActions(veil, card);
     }
 
     private void BuildSettings(RectTransform card)
     {
-        Text(card, standalone ? "OPTIONS" : "PAUSE", new Vector2(0, 278), new Vector2(540, 56), 54, UiTheme.Cream,
+        Text(card, standalone ? "OPTIONS" : "PAUSE", new Vector2(0, 304), new Vector2(540, 56), 54, UiTheme.Cream,
             font: UiTheme.DisplayFont);
-        UiTheme.Round(Rect("Filet", card, new Vector2(0, 241), new Vector2(64, 5)).gameObject.AddComponent<Image>(),
+        UiTheme.Round(Rect("Filet", card, new Vector2(0, 266), new Vector2(64, 5)).gameObject.AddComponent<Image>(),
             UiTheme.Gold, 2.5f);
-        Text(card, "Musique", new Vector2(-185, 199), new Vector2(200, 32), 24, UiTheme.Cream, TextAlignmentOptions.MidlineLeft);
-        volumeText = Text(card, "", new Vector2(250, 199), new Vector2(78, 32), 24, UiTheme.Gold,
+        Text(card, "Musique", new Vector2(-185, 226), new Vector2(200, 32), 24, UiTheme.Cream, TextAlignmentOptions.MidlineLeft);
+        volumeText = Text(card, "", new Vector2(250, 226), new Vector2(78, 32), 24, UiTheme.Gold,
             font: UiTheme.NumberFont);
         music = CreateSlider(card);
         music.onValueChanged.AddListener(value =>
@@ -144,23 +146,27 @@ public class PauseMenu : MonoBehaviour
             else AudioManager.SaveMusicVolume(value / 100f);
             volumeText.text = Mathf.RoundToInt(value) + " %";
         });
-        Text(card, "Touches", new Vector2(-185, 139), new Vector2(200, 36), 32, UiTheme.Gold, TextAlignmentOptions.MidlineLeft,
+        Text(card, "Difficulté", new Vector2(-185, 171), new Vector2(200, 40), 24, UiTheme.Cream, TextAlignmentOptions.MidlineLeft);
+        difficultyButton = CreateButton(card, "Difficulte", "", new Vector2(118, 171), new Vector2(360, 42),
+            CycleDifficulty, out difficultyLabel);
+        difficultyButton.name = "BoutonDifficulte";
+        Text(card, "Touches", new Vector2(-185, 111), new Vector2(200, 36), 32, UiTheme.Gold, TextAlignmentOptions.MidlineLeft,
             UiTheme.NumberFont);
         for (int i = 0; i < Labels.Length; i++)
         {
-            float y = 91 - i * 48;
+            float y = 61 - i * 48;
             var action = (Binding)i;
             Text(card, Labels[i], new Vector2(-130, y), new Vector2(310, 40), 22, UiTheme.Cream, TextAlignmentOptions.MidlineLeft);
             rebindButtons[i] = CreateButton(card, action.ToString(), "", new Vector2(174, y), new Vector2(222, 40), () => BeginCapture(action), out keyLabels[i]);
         }
-        feedback = Text(card, "", new Vector2(0, -200), new Vector2(575, 45), 19, UiTheme.Muted);
-        reset = CreateButton(card, "TouchesParDefaut", "Touches par défaut", new Vector2(-151, -267), new Vector2(270, 54), () =>
+        feedback = Text(card, "", new Vector2(0, -232), new Vector2(575, 45), 19, UiTheme.Muted);
+        reset = CreateButton(card, "TouchesParDefaut", "Touches par défaut", new Vector2(-151, -300), new Vector2(270, 54), () =>
         {
             EndCapture(false);
             InputRouter.Instance?.ResetBindings();
             Refresh();
         }, out _);
-        resume = CreateButton(card, "Reprendre", standalone ? "Retour" : "Reprendre", new Vector2(152, -267), new Vector2(264, 54), () =>
+        resume = CreateButton(card, "Reprendre", standalone ? "Retour" : "Reprendre", new Vector2(152, -300), new Vector2(264, 54), () =>
         {
             if (standalone) CloseOptions();
             else
@@ -175,15 +181,47 @@ public class PauseMenu : MonoBehaviour
         resumeLabel.color = UiTheme.Ink;
     }
 
+    private void CycleDifficulty()
+    {
+        var manager = DifficultyManager.Instance;
+        var current = manager != null ? manager.CurrentDifficulte : DifficultyManager.LoadSavedDifficulty();
+        var next = DifficultyManager.Next(current);
+        if (manager != null) manager.SetDifficulte(next);
+        else DifficultyManager.SaveDifficulty(next);
+        RefreshDifficulty();
+        var label = DifficultyLabel(next);
+        feedback.text = manager != null
+            ? "Difficulté appliquée : " + label + "."
+            : "Difficulté enregistrée : " + label + ".";
+    }
+
+    private void RefreshDifficulty()
+    {
+        if (difficultyLabel == null) return;
+        var current = DifficultyManager.Instance != null
+            ? DifficultyManager.Instance.CurrentDifficulte
+            : DifficultyManager.LoadSavedDifficulty();
+        difficultyLabel.text = DifficultyLabel(current);
+    }
+
+    private static string DifficultyLabel(DifficultyManager.Difficulte value)
+    {
+        var manager = DifficultyManager.Instance;
+        if (manager != null && manager.CurrentDifficulte == value && manager.Active != null &&
+            !string.IsNullOrWhiteSpace(manager.Active.difficultyName))
+            return manager.Active.difficultyName;
+        return DifficultyManager.DisplayName(value);
+    }
+
     private void BuildExitActions(RectTransform veil, RectTransform card)
     {
         Button menu = null;
-        menu = CreateButton(card, "RetourMenuPrincipal", "Menu principal", new Vector2(-151, -337),
+        menu = CreateButton(card, "RetourMenuPrincipal", "Menu principal", new Vector2(-151, -361),
             new Vector2(270, 54), () => AskToExit(menu, "Revenir au menu principal ?", () => MainMenuController.ReturnToMainMenu()), out _);
         menu.interactable = SceneTransition.CanLoad(MainMenuScene);
 
         Button quit = null;
-        quit = CreateButton(card, "QuitterJeu", "Quitter le jeu", new Vector2(152, -337),
+        quit = CreateButton(card, "QuitterJeu", "Quitter le jeu", new Vector2(152, -361),
             new Vector2(264, 54), () => AskToExit(quit, "Quitter le jeu ?", MainMenuController.ExitApplication), out _);
 
         var prompt = Rect("ConfirmationSortie", veil, Vector2.zero, new Vector2(550, 246));
@@ -248,6 +286,7 @@ public class PauseMenu : MonoBehaviour
                 : InputRouter.KeyLabel(key) + " / " + InputRouter.KeyLabel(alias);
         }
         feedback.text = input != null ? "Sélectionne une touche pour la modifier." : "Réglage clavier indisponible.";
+        RefreshDifficulty();
     }
 
     private void BeginCapture(Binding action)
@@ -303,7 +342,7 @@ public class PauseMenu : MonoBehaviour
 
     private static Slider CreateSlider(Transform card)
     {
-        var root = Rect("VolumeMusique", card, new Vector2(65, 199), new Vector2(276, 38));
+        var root = Rect("VolumeMusique", card, new Vector2(65, 226), new Vector2(276, 38));
         root.gameObject.AddComponent<Image>().color = Color.clear;
         UiTheme.Round(Rect("Piste", root, Vector2.zero, new Vector2(276, 8)).gameObject.AddComponent<Image>(),
             UiTheme.Surface, 4);

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -24,6 +25,9 @@ public class DifficultyManager : MonoBehaviour
     }
 
     public static DifficultyManager Instance { get; private set; }
+
+    /// <summary>Clé PlayerPrefs du niveau choisi, conservé entre les scènes et les sessions.</summary>
+    public const string PreferenceKey = "VosgesTilt_Difficulty";
 
     [Header("Configurations")]
     [Tooltip("Configuration du niveau Novice.")]
@@ -58,7 +62,40 @@ public class DifficultyManager : MonoBehaviour
         }
 
         Instance = this;
+        difficulte = LoadSavedDifficulty(difficulte);
     }
+
+    /// <summary>Relit la difficulté enregistrée ; une valeur absente ou corrompue retombe sur le repli.</summary>
+    public static Difficulte LoadSavedDifficulty(Difficulte fallback = Difficulte.Standard)
+    {
+        if (!PlayerPrefs.HasKey(PreferenceKey)) return fallback;
+        int saved = PlayerPrefs.GetInt(PreferenceKey, (int)fallback);
+        return Enum.IsDefined(typeof(Difficulte), saved) ? (Difficulte)saved : fallback;
+    }
+
+    /// <summary>Enregistre la difficulté pour les prochaines scènes et sessions.</summary>
+    public static void SaveDifficulty(Difficulte valeur)
+    {
+        if (!Enum.IsDefined(typeof(Difficulte), valeur)) return;
+        PlayerPrefs.SetInt(PreferenceKey, (int)valeur);
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>Niveau suivant dans le cycle Novice → Standard → Expert → Novice.</summary>
+    public static Difficulte Next(Difficulte valeur) => valeur switch
+    {
+        Difficulte.Novice => Difficulte.Standard,
+        Difficulte.Expert => Difficulte.Novice,
+        _ => Difficulte.Expert
+    };
+
+    /// <summary>Libellé de repli si aucune configuration n'est chargée.</summary>
+    public static string DisplayName(Difficulte valeur) => valeur switch
+    {
+        Difficulte.Novice => "Novice",
+        Difficulte.Expert => "Expert",
+        _ => "Standard"
+    };
 
     private void OnDestroy()
     {
@@ -73,10 +110,17 @@ public class DifficultyManager : MonoBehaviour
         Apply();
     }
 
-    /// <summary>Change de difficulté et l'applique immédiatement.</summary>
+    /// <summary>Change de difficulté, l'enregistre et l'applique immédiatement.</summary>
     public void SetDifficulte(Difficulte valeur)
     {
+        if (!Enum.IsDefined(typeof(Difficulte), valeur))
+        {
+            Debug.LogWarning($"[DifficultyManager] Difficulté inconnue : {valeur}", this);
+            return;
+        }
+
         difficulte = valeur;
+        SaveDifficulty(valeur);
         Apply();
     }
 

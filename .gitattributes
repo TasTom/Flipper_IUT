@@ -175,3 +175,6 @@ Assets/Plugins/VPE-WebGL/*.dll -filter -diff -merge -text
 
 # Visuels générés de la table Galaxie (~2,6 Mo) : stockage Git direct (hors quota LFS)
 Assets/Art/Galaxie/*.png -filter -diff -merge -text
+
+# Ambiance originale de Galaxie (~2,8 Mo) : stockage Git direct (hors quota LFS)
+Assets/Audio/Galaxie/*.wav -filter -diff -merge -text

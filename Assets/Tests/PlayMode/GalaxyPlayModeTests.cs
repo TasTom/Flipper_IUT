@@ -17,6 +17,9 @@ public sealed class GalaxyPlayModeTests
     private static readonly Type ScoreType = Type.GetType("ScoreManager, Assembly-CSharp", throwOnError: true);
     private static readonly Type MissionType = Type.GetType("MissionManager, Assembly-CSharp", throwOnError: true);
     private static readonly Type BallManagerType = Type.GetType("BallManager, Assembly-CSharp", throwOnError: true);
+    private static readonly Type SupernovaType = Type.GetType("GalaxySupernova, Assembly-CSharp", throwOnError: true);
+    private static readonly Type WormholeType = Type.GetType("GalaxyWormhole, Assembly-CSharp", throwOnError: true);
+    private static readonly Type CometType = Type.GetType("GalaxyCometTracker, Assembly-CSharp", throwOnError: true);
 
     [UnityTest]
     public IEnumerator LeMenuLanceGalaxieEtLaPartieDemarre()
@@ -85,6 +88,85 @@ public sealed class GalaxyPlayModeTests
         Assert.AreEqual(1, (int)GetProperty(missions, "CompletedCount"));
         Assert.AreEqual("CONSTELLATION", (string)GetProperty(missions, "ActiveName"),
             "La mission suivante doit s'enchaîner après la rampe.");
+    }
+
+    [UnityTest]
+    public IEnumerator LesMecaniquesOriginalesDeGalaxieRepondent()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Galaxie");
+        yield return null;
+        yield return null;
+        for (int i = 0; i < 8; i++) yield return null;
+
+        GameObject mechanics = GameObject.Find("GalaxieMechanics");
+        Assert.IsNotNull(mechanics, "Le nœud GalaxieMechanics doit exister dans la scène Galaxie.");
+
+        Component supernova = mechanics.GetComponent(SupernovaType);
+        Component wormhole = mechanics.GetComponent(WormholeType);
+        Component comet = mechanics.GetComponent(CometType);
+        Assert.IsNotNull(supernova, "GalaxySupernova doit être attaché aux mécaniques Galaxie.");
+        Assert.IsNotNull(wormhole, "GalaxyWormhole doit être attaché aux mécaniques Galaxie.");
+        Assert.IsNotNull(comet, "GalaxyCometTracker doit être attaché aux mécaniques Galaxie.");
+
+        Assert.AreEqual(3, (int)GetProperty(supernova, "SunCount"));
+        Assert.AreEqual(0, (int)GetProperty(supernova, "AlignmentCount"));
+        Assert.IsFalse((bool)GetProperty(supernova, "IsSupernova"));
+        Assert.IsNotNull(GetProperty(wormhole, "ExitGate"), "La sortie du trou de ver doit être câblée.");
+
+        object game = StaticInstance(GameType);
+        object score = StaticInstance(ScoreType);
+        Assert.IsNotNull(game);
+        Assert.IsNotNull(score);
+        if (GetProperty(game, "State").ToString() == "ReadyToLaunch")
+        {
+            GameType.GetMethod("NotifyBallLaunched", BindingFlags.Instance | BindingFlags.Public).Invoke(game, null);
+        }
+
+        MethodInfo registerSun = SupernovaType.GetMethod("RegisterSunHit", BindingFlags.Instance | BindingFlags.Public);
+        Assert.IsNotNull(registerSun);
+        registerSun.Invoke(supernova, new object[] { 0 });
+        registerSun.Invoke(supernova, new object[] { 1 });
+        Assert.AreEqual(2, (int)GetProperty(supernova, "AlignmentCount"));
+        Assert.IsFalse((bool)GetProperty(supernova, "IsSupernova"));
+        registerSun.Invoke(supernova, new object[] { 2 });
+
+        Assert.IsTrue((bool)GetProperty(supernova, "IsSupernova"),
+            "Les trois soleils alignés doivent déclencher la supernova.");
+        Assert.AreEqual(3, (int)GetProperty(supernova, "AlignmentCount"));
+        Assert.Greater((int)GetProperty(score, "Score"), 0, "La supernova doit verser son bonus.");
+        Assert.GreaterOrEqual((int)GetProperty(score, "Multiplier"), 2, "La supernova doit élever le multiplicateur.");
+
+        int beforeHit = (int)GetProperty(score, "Score");
+        registerSun.Invoke(supernova, new object[] { 0 });
+        Assert.AreEqual(1, (int)GetProperty(supernova, "SupernovaHits"),
+            "Un coup de bumper pendant la supernova doit être compté.");
+        Assert.Greater((int)GetProperty(score, "Score"), beforeHit,
+            "Un coup de bumper pendant la supernova doit rapporter un bonus.");
+
+        Rigidbody ball = null;
+        foreach (GameObject candidate in GameObject.FindGameObjectsWithTag("Ball"))
+        {
+            Rigidbody body = candidate.GetComponent<Rigidbody>();
+            if (body != null && body.gameObject.activeInHierarchy && !body.isKinematic) { ball = body; break; }
+        }
+
+        Assert.IsNotNull(ball, "Une bille active doit être disponible pour tester le trou de ver.");
+        MethodInfo tryWarp = WormholeType.GetMethod("TryWarp", BindingFlags.Instance | BindingFlags.Public);
+        Assert.IsNotNull(tryWarp);
+        int beforeWarp = (int)GetProperty(score, "Score");
+        bool warped = (bool)tryWarp.Invoke(wormhole, new object[] { ball });
+        Assert.IsTrue(warped, "Le trou de ver doit accepter une bille en jeu.");
+        Transform exitGate = (Transform)GetProperty(wormhole, "ExitGate");
+        Assert.Less(Vector3.Distance(ball.position, exitGate.position), 0.5f,
+            "La bille doit réapparaître à la sortie du trou de ver.");
+        Assert.Greater(ball.linearVelocity.magnitude, 1f, "La bille doit être projetée hors du portail.");
+        Assert.Greater((int)GetProperty(score, "Score"), beforeWarp, "Le trou de ver doit verser son bonus.");
+
+        MethodInfo onSpinner = CometType.GetMethod("OnSpinnerHit", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(onSpinner);
+        onSpinner.Invoke(comet, new object[] { null, null });
+        Assert.AreEqual(1, (int)GetProperty(comet, "Hits"), "Chaque impact du spinner doit alimenter la comète de feu.");
     }
 
     private static object StaticInstance(Type type)

@@ -42,6 +42,9 @@ public class RolloverSet : MonoBehaviour
     private Rollover voieDuSkillShot;
     private int dernieresBilles = -1;
 
+    /// <summary>Émis quand les trois voies du groupe viennent d'être complétées.</summary>
+    public event System.Action SeriesCompleted;
+
     /// <summary>Nombre de voies franchies dans la série en cours.</summary>
     public int RolledCount
     {
@@ -193,6 +196,8 @@ public class RolloverSet : MonoBehaviour
         // chercher les voies du haut autrement que pour les points.
         if (recompense != null) { recompense.Armer(); }
         if (ScoreManager.Instance != null) ScoreManager.Instance.RecordTargetSeries();
+        SeriesCompleted?.Invoke();
+        if (MissionManager.Instance != null) MissionManager.Instance.NotifyRolloverSeriesCompleted();
 
         // On réarme : sur une vraie table, une rangée complétée se rallume et peut l'être à
         // nouveau. Sans cela, les voies seraient mortes pour le reste de la partie.

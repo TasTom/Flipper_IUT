@@ -26,6 +26,8 @@ public static class BuildGalaxyTable
     private const string GalaxyScene = "Assets/Scenes/Galaxie.unity";
     private const string MenuScene = "Assets/Scenes/MainMenu.unity";
     private const string ArtFolder = "Assets/Art/Galaxie";
+    private const string AudioFolder = "Assets/Audio/Galaxie";
+    private const string MusicAsset = AudioFolder + "/AmbianceGalaxie.wav";
     private const string GeneratedFolder = "Assets/Generated/Galaxie";
     private const string ErrorLog = "Tools/unity/out/galaxie-build-error.txt";
 
@@ -97,6 +99,7 @@ public static class BuildGalaxyTable
         AssetDatabase.Refresh();
 
         ConfigureArt();
+        ConfigureAudio();
         GalaxyMaterials materials = CreateMaterials();
 
         if (!File.Exists(GalaxyScene))
@@ -168,6 +171,57 @@ public static class BuildGalaxyTable
         }
 
         importer.SaveAndReimport();
+    }
+
+    private static void ConfigureAudio()
+    {
+        if (!File.Exists(MusicAsset))
+        {
+            throw new FileNotFoundException("[BuildGalaxyTable] Ambiance Galaxie manquante : " + MusicAsset +
+                                            ". Lancer Tools/galaxie/generate_audio.py.");
+        }
+
+        AssetDatabase.ImportAsset(MusicAsset, ImportAssetOptions.ForceSynchronousImport);
+        var importer = AssetImporter.GetAtPath(MusicAsset) as AudioImporter;
+        if (importer != null)
+        {
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            settings.loadType = AudioClipLoadType.DecompressOnLoad;
+            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            settings.quality = 0.7f;
+            settings.preloadAudioData = true;
+            importer.defaultSampleSettings = settings;
+            importer.SaveAndReimport();
+        }
+    }
+
+    private static void ThemeMusic(Scene scene)
+    {
+        AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicAsset);
+        AudioManager manager = UnityEngine.Object.FindAnyObjectByType<AudioManager>(FindObjectsInactive.Include);
+        if (clip == null || manager == null)
+        {
+            Debug.LogWarning("[BuildGalaxyTable] Ambiance Galaxie ou AudioManager introuvable : musique d'origine conservée.");
+            return;
+        }
+
+        var serialized = new SerializedObject(manager);
+        SerializedProperty music = serialized.FindProperty("musicClip");
+        if (music != null)
+        {
+            music.objectReferenceValue = clip;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(manager);
+        }
+
+        // L'ancienne source de Vosges ne doit pas jouer en même temps que la piste Galaxie.
+        Transform legacy = FindTransform(scene, "BackgroundMusic");
+        AudioSource legacySource = legacy != null ? legacy.GetComponent<AudioSource>() : null;
+        if (legacySource != null)
+        {
+            legacySource.playOnAwake = false;
+            EditorUtility.SetDirty(legacySource);
+        }
     }
 
     private static GalaxyMaterials CreateMaterials()
@@ -307,6 +361,8 @@ public static class BuildGalaxyTable
         ThemeBackglass(scene);
         ThemeLightGroups(scene);
         BuildCenterpiece(scene, m);
+        BuildOriginalMechanics(scene, m);
+        ThemeMusic(scene);
         ThemeLighting(scene, m);
         LocalizeComponents(scene);
         VerifyTheme(scene);
@@ -684,6 +740,133 @@ public static class BuildGalaxyTable
         }
 
         if (ringGold == null) Debug.LogWarning("[BuildGalaxyTable] Anneau décoratif non créé.");
+    }
+
+    /// <summary>
+    /// Pose les mécaniques propres à Galaxie, absentes de Vosges Mania et d'Industries :
+    /// les trois balises d'alignement autour de la planète, le trou de ver entre l'entrée et la
+    /// sortie du loop, et le compteur de comète branché sur le spinner. Aucun collider n'est
+    /// ajouté : les déclencheurs existants du loop et des bumpers restent la seule physique.
+    /// </summary>
+    private static void BuildOriginalMechanics(Scene scene, GalaxyMaterials m)
+    {
+        Transform table = FindTransform(scene, "PinballTable");
+        if (table == null)
+        {
+            throw new InvalidOperationException("[BuildGalaxyTable] PinballTable introuvable pour les mécaniques Galaxie.");
+        }
+
+        Transform previous = FindChild(table, "GalaxieMechanics");
+        if (previous != null)
+        {
+            UnityEngine.Object.DestroyImmediate(previous.gameObject);
+        }
+
+        var root = new GameObject("GalaxieMechanics");
+        root.transform.SetParent(table, false);
+        root.transform.localPosition = Vector3.zero;
+        root.transform.localRotation = Quaternion.identity;
+        root.transform.localScale = Vector3.one;
+
+        // Trois soleils = trois balises autour de la planète, alignées sur les couleurs des bumpers.
+        (string path, Color color, Vector3 beaconPosition, Material material)[] suns =
+        {
+            ("PinballTable/Gameplay/Bumper_01", new Color(1.00f, 0.62f, 0.20f), new Vector3(0.10f, 1.45f, 14.95f), m.bumperGold),
+            ("PinballTable/Gameplay/Bumper_02", new Color(0.18f, 0.78f, 1.00f), new Vector3(0.90f, 1.85f, 14.55f), m.bumperCyan),
+            ("PinballTable/Gameplay/Bumper_03", new Color(1.00f, 0.28f, 0.66f), new Vector3(1.70f, 1.45f, 14.95f), m.bumperMagenta),
+        };
+
+        var sunComponents = new Bumper[suns.Length];
+        var beaconRenderers = new Renderer[suns.Length];
+        for (int i = 0; i < suns.Length; i++)
+        {
+            Transform host = FindTransform(scene, suns[i].path);
+            sunComponents[i] = host != null ? host.GetComponent<Bumper>() : null;
+            if (sunComponents[i] == null)
+            {
+                Debug.LogWarning("[BuildGalaxyTable] Soleil introuvable pour la supernova : " + suns[i].path);
+            }
+
+            GameObject beacon = VisualPrimitive(root.transform, "Balise_" + (i + 1), PrimitiveType.Sphere,
+                suns[i].beaconPosition, Vector3.zero, Vector3.one * 0.20f, suns[i].material);
+            beaconRenderers[i] = beacon.GetComponent<Renderer>();
+        }
+
+        var supernova = root.AddComponent<GalaxySupernova>();
+        var supernovaSerialized = new SerializedObject(supernova);
+        SetObjectArray(supernovaSerialized.FindProperty("suns"), sunComponents);
+        SetObjectArray(supernovaSerialized.FindProperty("beacons"), beaconRenderers);
+        SerializedProperty colors = supernovaSerialized.FindProperty("beaconColors");
+        if (colors != null)
+        {
+            colors.arraySize = suns.Length;
+            for (int i = 0; i < suns.Length; i++)
+            {
+                colors.GetArrayElementAtIndex(i).colorValue = suns[i].color;
+            }
+        }
+
+        supernovaSerialized.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(supernova);
+
+        // Trou de ver : deux anneaux lumineux aux deux bouches du loop, sans aucun collider.
+        Transform entryHost = FindTransform(scene, "PinballTable/Gameplay/Loop_At_Entry");
+        Transform exitHost = FindTransform(scene, "PinballTable/Gameplay/Loop_At_Exit");
+        LoopGate entryGate = entryHost != null ? entryHost.GetComponent<LoopGate>() : null;
+        LoopGate exitGate = exitHost != null ? exitHost.GetComponent<LoopGate>() : null;
+        Mesh ringMesh = EnsureRingMesh();
+
+        Vector3 entryPosition = entryHost != null ? entryHost.localPosition + Vector3.up * 0.08f : new Vector3(-3.70f, 0.36f, 14.40f);
+        Vector3 exitPosition = exitHost != null ? exitHost.localPosition + Vector3.up * 0.08f : new Vector3(2.98f, 0.36f, 14.40f);
+        GameObject entryRing = VisualMesh(root.transform, "Portail_Entree", ringMesh, m.ringCyan,
+            entryPosition, Vector3.zero, Vector3.one * 0.62f);
+        GameObject exitRing = VisualMesh(root.transform, "Portail_Sortie", ringMesh, m.moonMagenta,
+            exitPosition, Vector3.zero, Vector3.one * 0.62f);
+
+        var wormhole = root.AddComponent<GalaxyWormhole>();
+        var wormholeSerialized = new SerializedObject(wormhole);
+        wormholeSerialized.FindProperty("entryGate").objectReferenceValue = entryGate;
+        wormholeSerialized.FindProperty("exitGate").objectReferenceValue = exitGate;
+        wormholeSerialized.FindProperty("entryRing").objectReferenceValue = entryRing.GetComponent<Renderer>();
+        wormholeSerialized.FindProperty("exitRing").objectReferenceValue = exitRing.GetComponent<Renderer>();
+        wormholeSerialized.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(wormhole);
+        if (entryGate == null || exitGate == null)
+        {
+            Debug.LogWarning("[BuildGalaxyTable] Bouches du loop introuvables : trou de ver incomplet.");
+        }
+
+        // Comète de feu : le spinner existant alimente la mission dédiée de Galaxie.
+        Transform spinnerHost = FindTransform(scene, "PinballTable/Gameplay/Spinner/Spinner_Blade");
+        Spinner spinner = spinnerHost != null ? spinnerHost.GetComponent<Spinner>() : null;
+        var comet = root.AddComponent<GalaxyCometTracker>();
+        var cometSerialized = new SerializedObject(comet);
+        cometSerialized.FindProperty("spinner").objectReferenceValue = spinner;
+        cometSerialized.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(comet);
+        if (spinner == null)
+        {
+            Debug.LogWarning("[BuildGalaxyTable] Spinner introuvable : comète de feu inactive.");
+        }
+
+        foreach (Collider collider in root.GetComponentsInChildren<Collider>(true))
+        {
+            UnityEngine.Object.DestroyImmediate(collider);
+        }
+    }
+
+    private static void SetObjectArray(SerializedProperty property, UnityEngine.Object[] values)
+    {
+        if (property == null)
+        {
+            return;
+        }
+
+        property.arraySize = values != null ? values.Length : 0;
+        for (int i = 0; i < property.arraySize; i++)
+        {
+            property.GetArrayElementAtIndex(i).objectReferenceValue = values != null ? values[i] : null;
+        }
     }
 
     private static Mesh EnsureRingMesh()

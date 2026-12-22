@@ -59,6 +59,9 @@ public class LoopGate : MonoBehaviour
     /// <summary>Émis à chaque tour réussi, avec le nombre total de tours.</summary>
     public event System.Action<LoopGate, Collider, int> Completed;
 
+    /// <summary>Émis quand une bille franchit l'entrée du loop, avant tout passage par la sortie.</summary>
+    public event System.Action<LoopGate, Collider> EntryPassed;
+
     /// <summary>Nombre de tours réussis depuis le début de la partie.</summary>
     public int Completions => CompletionsOf(this);
 
@@ -130,6 +133,7 @@ public class LoopGate : MonoBehaviour
         if (end == LoopEnd.Entree)
         {
             armedAt = Time.time;
+            EntryPassed?.Invoke(this, other);
             return;
         }
 

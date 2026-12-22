@@ -33,6 +33,14 @@ public sealed class GalaxyTableTests
         Assert.AreEqual("TROU NOIR", Field(missions, 6, "nom"));
 
         Assert.AreEqual(2, Field(missions, 1, "multiplicateur"));
+        Assert.AreEqual("Serie", Field(missions, 2, "but").ToString());
+        Assert.AreEqual("TopLanes", Field(missions, 2, "cible"));
+        Assert.AreEqual("Spinner", Field(missions, 3, "but").ToString());
+        Assert.AreEqual(3, Field(missions, 3, "quantite"));
+        Assert.AreEqual("Portail", Field(missions, 4, "but").ToString());
+        Assert.AreEqual(2, Field(missions, 4, "quantite"));
+        Assert.AreEqual("Supernova", Field(missions, 5, "but").ToString());
+        Assert.AreEqual(1, Field(missions, 5, "quantite"));
         Assert.AreEqual(true, Field(missions, 5, "debloqueLeBoss"));
         Assert.AreEqual("Ramp_Vosges_In", Field(missions, 0, "cible"));
         Assert.AreEqual("Boss_ProjetFinal", Field(missions, 6, "cible"));
@@ -80,10 +88,19 @@ public sealed class GalaxyTableTests
 
         string cosmeticGuid = ReadMetaGuid("Assets/Scripts/GalaxyCosmetic.cs.meta");
         StringAssert.Contains(cosmeticGuid, scene, "La scène Galaxie doit porter l'animation décorative.");
+        StringAssert.Contains("GalaxieMechanics", scene, "La scène Galaxie doit porter ses mécaniques originales.");
+        StringAssert.Contains(ReadMetaGuid("Assets/Scripts/GalaxySupernova.cs.meta"), scene,
+            "La scène Galaxie doit porter l'alignement des soleils et la supernova.");
+        StringAssert.Contains(ReadMetaGuid("Assets/Scripts/GalaxyWormhole.cs.meta"), scene,
+            "La scène Galaxie doit porter le trou de ver.");
+        StringAssert.Contains(ReadMetaGuid("Assets/Scripts/GalaxyCometTracker.cs.meta"), scene,
+            "La scène Galaxie doit relier le spinner à la comète de feu.");
         StringAssert.Contains(ReadMetaGuid("Assets/Generated/Galaxie/GalaxiePlayfield_Mat.mat.meta"), scene,
             "La scène Galaxie doit utiliser le matériau d'art spatial.");
         StringAssert.Contains(ReadMetaGuid("Assets/Generated/Galaxie/GalaxieSky_Mat.mat.meta"), scene,
             "La scène Galaxie doit utiliser le ciel spatial.");
+        StringAssert.Contains(ReadMetaGuid("Assets/Audio/Galaxie/AmbianceGalaxie.wav.meta"), scene,
+            "La scène Galaxie doit jouer sa propre ambiance musicale.");
         Assert.AreNotEqual(ReadProjectFile("Assets/Scenes/VosgesMania.unity"), scene,
             "Galaxie ne doit pas être une simple copie inchangée de VosgesMania.");
 
@@ -97,6 +114,7 @@ public sealed class GalaxyTableTests
                      "Assets/Generated/Galaxie/GalaxiePlayfield_Mat.mat",
                      "Assets/Generated/Galaxie/GalaxieSky_Mat.mat",
                      "Assets/Generated/Galaxie/GalaxieAnneau.asset",
+                     "Assets/Audio/Galaxie/AmbianceGalaxie.wav",
                  })
         {
             string fullPath = Path.Combine(ProjectRoot, asset);

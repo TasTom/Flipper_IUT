@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -21,6 +22,9 @@ public class Spinner : MonoBehaviour
 
     private float lastCountedAt = float.NegativeInfinity;
 
+    /// <summary>Émis après chaque impact compté, avec le collider de la bille.</summary>
+    public event Action<Spinner, Collider> Hit;
+
     private void OnCollisionEnter(Collision collision)
     {
         if (!collision.gameObject.CompareTag("Ball"))
@@ -39,5 +43,7 @@ public class Spinner : MonoBehaviour
         {
             GameManager.Instance.AddScore(points);
         }
+
+        Hit?.Invoke(this, collision.collider);
     }
 }

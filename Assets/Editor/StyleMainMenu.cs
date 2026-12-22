@@ -117,16 +117,17 @@ public static class StyleMainMenu
         Place(rule, -Width / 2 + 36, 116, 72, 6);
         Round(Ensure<Image>(rule), UiTheme.Gold, 3);
 
-        StyleButton(panel, "Btn_Play", "JOUER", 32, 92, true);
-        StyleButton(panel, "Btn_Scores", "Classement", -74, 70, false);
-        StyleButton(panel, "Btn_Controls", "Options", -156, 70, false);
-        StyleButton(panel, "Btn_Quit", "Quitter", -238, 70, false);
+        StyleButton(panel, "Btn_Play", "VOSGES MANIA", 44, 82, true);
+        StyleButton(panel, "Btn_Galaxy", "GALAXIE   <size=52%><color=#F6C460>NOUVELLE TABLE</color></size>", -32, 68, false);
+        StyleButton(panel, "Btn_Scores", "Classement", -104, 64, false);
+        StyleButton(panel, "Btn_Controls", "Options", -176, 64, false);
+        StyleButton(panel, "Btn_Quit", "Quitter", -248, 64, false);
 
         var caption = Text(panel, "RecordLabel", "RECORD LOCAL", UiTheme.StrongFont, 20, UiTheme.Muted);
-        Place(caption.rectTransform, 0, -324, Width, 28);
+        Place(caption.rectTransform, 0, -316, Width, 28);
         caption.characterSpacing = 8;
         var record = Text(panel, "HighScoreText", "0", UiTheme.NumberFont, 62, UiTheme.Cream);
-        Place(record.rectTransform, 0, -374, Width, 72);
+        Place(record.rectTransform, 0, -364, Width, 72);
 
         EditorSceneManager.MarkSceneDirty(scene);
     }
@@ -141,27 +142,34 @@ public static class StyleMainMenu
             return;
         }
         Place(rect, 0, y, Width, height);
+        bool galaxy = name == "Btn_Galaxy";
         var image = rect.GetComponent<Image>();
         Round(image, Color.white, 18);
         var button = rect.GetComponent<Button>();
         button.targetGraphic = image;
         var colors = ColorBlock.defaultColorBlock;
-        colors.normalColor = primary ? UiTheme.Gold : UiTheme.Surface;
+        colors.normalColor = primary ? UiTheme.Gold : galaxy ? (Color)new Color32(34, 27, 82, 255) : UiTheme.Surface;
         colors.highlightedColor = colors.selectedColor =
-            primary ? (Color)new Color32(247, 206, 138, 255) : UiTheme.SurfaceFocus;
+            primary ? (Color)new Color32(247, 206, 138, 255)
+                    : galaxy ? (Color)new Color32(60, 48, 138, 255) : UiTheme.SurfaceFocus;
         colors.pressedColor = Color.Lerp(colors.normalColor, Color.black, .2f);
         colors.fadeDuration = .08f;
         button.colors = colors;
 
-        var ink = primary ? UiTheme.Ink : UiTheme.Cream;
-        var text = Text(rect, "Text (TMP)", label, primary ? UiTheme.DisplayFont : UiTheme.StrongFont,
-            primary ? 52 : 30, ink);
+        var ink = primary ? UiTheme.Ink : galaxy ? (Color)new Color32(140, 232, 255, 255) : UiTheme.Cream;
+        var text = Text(rect, "Text (TMP)", label, primary || galaxy ? UiTheme.DisplayFont : UiTheme.StrongFont,
+            primary ? 44 : galaxy ? 32 : 28, ink);
         Stretch(text.rectTransform, 30);
         if (primary)
         {
-            var arrow = Text(rect, "Fleche", "→", UiTheme.StrongFont, 40, ink);
+            var arrow = Text(rect, "Fleche", "→", UiTheme.StrongFont, 36, ink);
             Stretch(arrow.rectTransform, 30);
             arrow.alignment = TextAlignmentOptions.MidlineRight;
+        }
+        else
+        {
+            var arrow = rect.Find("Fleche");
+            if (arrow != null) arrow.gameObject.SetActive(false);
         }
 
         var ringRect = Child(rect, "Selection");
@@ -169,7 +177,7 @@ public static class StyleMainMenu
         ringRect.offsetMin = new Vector2(-7, -7);
         ringRect.offsetMax = new Vector2(7, 7);
         var ring = Ensure<Image>(ringRect);
-        Round(ring, primary ? UiTheme.Cream : UiTheme.Gold, 24);
+        Round(ring, primary ? UiTheme.Cream : galaxy ? (Color)new Color32(140, 232, 255, 255) : UiTheme.Gold, 24);
         ring.sprite = UiTheme.Sprite(UiTheme.RingSprite);
         ring.raycastTarget = false;
         ring.enabled = false;

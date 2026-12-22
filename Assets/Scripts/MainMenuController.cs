@@ -8,6 +8,9 @@ public class MainMenuController : MonoBehaviour
     [Tooltip("Nom exact de la scène du premier niveau.")]
     [SerializeField] private string firstLevelScene = "VosgesMania";
 
+    [Tooltip("Nom exact de la scène de la table Galaxie.")]
+    [SerializeField] private string galaxyScene = "Galaxie";
+
     [Header("Affichage Record")]
     [SerializeField] private TMP_Text highScoreText;
 
@@ -77,6 +80,24 @@ public class MainMenuController : MonoBehaviour
         else
         {
             SceneManager.LoadScene(firstLevelScene);
+        }
+    }
+
+    /// <summary>Lance la table Galaxie (thème espace / étoiles).</summary>
+    public void PlayGalaxy()
+    {
+        if (SceneTransition.IsPlaying) return;
+        Time.timeScale = 1f;
+        TableSessionTransfer.Clear();
+
+        string target = string.IsNullOrWhiteSpace(galaxyScene) ? "Galaxie" : galaxyScene;
+        if (SceneTransition.CanLoad(target))
+        {
+            SceneTransition.Play(target, "GALAXIE", "Ligne 3 — Étoiles & Nébuleuses");
+        }
+        else
+        {
+            Debug.LogError($"[MainMenuController] La scène '{target}' n'est pas dans les Build Settings.", this);
         }
     }
 

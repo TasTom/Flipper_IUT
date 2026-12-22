@@ -1,7 +1,7 @@
 # Vosges Mania - Flipper 3D
 
 Projet de flipper 3D développé sous **Unity 6000.6.0f1 + URP 17.6.0** dans le cadre du BUT Informatique.
-Le jeu propose une expérience d'arcade articulée autour de deux tables thématiques (Campus & Forêt vosgienne sur `VosgesMania`, puis l'Atelier des Vosges sur `Industries`), un système de score avec multiplicateurs, un classement mondial en ligne (Top 100) et une gestion complète du cycle de partie.
+Le jeu propose une expérience d'arcade articulée autour de trois tables thématiques (Campus & Forêt vosgienne sur `VosgesMania`, l'Atelier des Vosges sur `Industries`, et l'Odyssée Galaxie sur `Galaxie`), un système de score avec multiplicateurs, un classement mondial en ligne (Top 100) et une gestion complète du cycle de partie.
 
 ---
 
@@ -24,7 +24,8 @@ Ce projet a été réalisé en C# avec le moteur de jeu Unity (URP). L'objectif 
 - Physique réaliste de la bille et des batteurs.
 - Système de score dynamique avec combos, multiplicateurs et bonus de fin de bille.
 - Architecture multi-scènes gérant la progression entre les tables.
-- Menu principal avec sauvegarde locale du meilleur score et classement mondial.
+- Menu principal avec sauvegarde locale du meilleur score, classement mondial et accès direct aux tables **Vosges Mania** et **Galaxie**.
+- Table **Galaxie — Odyssée Galactique** : thème espace / étoiles, planète à anneaux animée, décors nébuleux, bumpers Soleil / Nébuleuse / Comète, 7 missions spatiales et finale « Alignement galactique ».
 - Options (menu principal et pause) : volume, difficulté (Novice / Standard / Expert, mémorisée), remappage des touches, retour au menu et sortie.
 - Support du clavier et de la borne xin-mo (flippers et lanceur).
 - Cartes d'instructions directement intégrées sur la table (apron).
@@ -64,6 +65,12 @@ La progression ne dépend pas uniquement de la perte des billes, mais du score a
   - Dès que le score atteint ce palier, la porte de progression (`ScoreProgressionGate`) déclenche automatiquement la transition vers la table suivante.
 - **Table 2 : Industries — Atelier des Vosges** (`Assets/Scenes/Industries.unity`)
   - Deuxième environnement avec barème et contraintes de jeu plus exigeants.
+
+- **Table Galaxie — Odyssée Galactique** (`Assets/Scenes/Galaxie.unity`)
+  - Accessible directement depuis le bouton **GALAXIE** du menu principal, indépendamment de la progression Vosges Mania → Industries.
+  - Sept missions : Décollage (rampe Nébuleuse), Constellation (cibles Sirius / Véga / Rigel), Pluie d'étoiles (Orion), Comète de feu (Comète), Trou de ver (orbite ×3), Supernova (débloque le Trou Noir), Trou Noir (boss) puis Alignement galactique.
+  - Mêmes contrôles clavier / borne que Vosges Mania ; difficulté et options partagées.
+  - La scène est régénérable via **Flipper > Galaxie > Construire la table Galaxie** et les visuels via `python Tools/galaxie/generate_art.py`.
 
 ### Système de score et combos
 - **Multiplicateur global :** Peut monter jusqu'à ×5 en enchaînant les rampes ou en complétant des séries de cibles.
@@ -118,6 +125,7 @@ Les paramètres principaux peuvent être ajustés directement depuis l'inspecteu
    - Index `1` : `Assets/Scenes/Main.unity`
    - Index `2` : `Assets/Scenes/VosgesMania.unity`
    - Index `3` : `Assets/Scenes/Industries.unity`
+   - Index `4` : `Assets/Scenes/Galaxie.unity`
 4. Ouvrir la scène `MainMenu` et lancer le mode **Play**.
 5. Pour un build WebGL : menu **Pinball > WebGL > Build Vosges Mania** (ou `-executeMethod BuildWebGL.BuildFromCommandLine` en batchmode).
 

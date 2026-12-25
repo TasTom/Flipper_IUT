@@ -20,19 +20,7 @@ public enum MissionGoal
     LoopAt,
 
     /// <summary>Objectif du boss (GDD §Boss : « Projet Final / Bug Critique »).</summary>
-    Boss,
-
-    /// <summary>Compléter une série de rollovers (voies du haut).</summary>
-    Serie,
-
-    /// <summary>Faire tourner le spinner un certain nombre de fois.</summary>
-    Spinner,
-
-    /// <summary>Traverser le trou de ver un certain nombre de fois.</summary>
-    Portail,
-
-    /// <summary>Déclencher l'alignement des trois soleils et la supernova.</summary>
-    Supernova
+    Boss
 }
 
 /// <summary>
@@ -193,7 +181,7 @@ public class MissionManager : MonoBehaviour
 
         if (missions == null || missions.Length == 0)
         {
-            missions = DefaultMissionsFor(gameObject.scene.name);
+            missions = ValeursParDefaut();
         }
 
         if (missionText == null)
@@ -223,96 +211,10 @@ public class MissionManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Tableau par défaut selon la table jouée. Vosges Mania garde le parcours du GDD ;
-    /// Galaxie utilise les mêmes mécaniques avec ses propres objectifs.
-    /// </summary>
-    internal static Mission[] DefaultMissionsFor(string sceneName)
-    {
-        return sceneName == "Galaxie" ? ValeursGalaxie() : ValeursParDefaut();
-    }
-
-    /// <summary>Le parcours de la table Galaxie : même structure que le GDD, thème spatial.</summary>
-    internal static Mission[] ValeursGalaxie()
-    {
-        return new[]
-        {
-            new Mission
-            {
-                nom = "DÉCOLLAGE",
-                objectif = "RÉUSSIR LA RAMPE NÉBULEUSE",
-                but = MissionGoal.Rampe,
-                cible = "Ramp_Vosges_In",
-                quantite = 1,
-                recompense = 10000
-            },
-            new Mission
-            {
-                nom = "CONSTELLATION",
-                objectif = "TOUCHER LES CIBLES SIRIUS",
-                but = MissionGoal.Groupe,
-                cible = "Matieres",
-                quantite = 0,
-                recompense = 25000,
-                multiplicateur = 2
-            },
-            new Mission
-            {
-                nom = "PLUIE D'ÉTOILES",
-                objectif = "COMPLÉTER LES VOIES STELLAIRES",
-                but = MissionGoal.Serie,
-                cible = "TopLanes",
-                quantite = 1,
-                recompense = 15000
-            },
-            new Mission
-            {
-                nom = "COMÈTE DE FEU",
-                objectif = "FAIRE TOURNER LE SPINNER 3 FOIS",
-                but = MissionGoal.Spinner,
-                cible = "Spinner",
-                quantite = 3,
-                recompense = 25000
-            },
-            new Mission
-            {
-                nom = "TROU DE VER",
-                objectif = "TRAVERSER LE TROU DE VER 2 FOIS",
-                but = MissionGoal.Portail,
-                cible = "TrouDeVer",
-                quantite = 2,
-                recompense = 35000
-            },
-            new Mission
-            {
-                nom = "SUPERNOVA",
-                objectif = "ALIGNER LES TROIS SOLEILS",
-                but = MissionGoal.Supernova,
-                cible = "AlignementSolaire",
-                quantite = 1,
-                recompense = 50000,
-                debloqueLeBoss = true
-            },
-            new Mission
-            {
-                nom = "TROU NOIR",
-                objectif = "RÉUSSIR L'OBJECTIF DU BOSS",
-                but = MissionGoal.Boss,
-                cible = "Boss_ProjetFinal",
-                quantite = 1,
-                recompense = 0
-            }
-        };
-    }
-
-    private bool IsGalaxyScene => gameObject.scene.name == "Galaxie";
-
-    private string FinalEventName => IsGalaxyScene ? "ALIGNEMENT GALACTIQUE" : "NUIT DE L'INFO";
-
-    /// <summary>
     /// Le tableau §Missions du GDD, en dur. Sert de repli quand la scène n'en porte pas — ce qui
     /// est le cas tant que les ScriptableObjects `*Config` ne sont pas écrits.
     /// </summary>
-    internal static Mission[] ValeursParDefaut()
+    private static Mission[] ValeursParDefaut()
     {
         return new[]
         {
@@ -565,39 +467,6 @@ public class MissionManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Une série de voies du haut vient d'être complétée. Utilisé par la mission « Pluie d'étoiles »
-    /// de Galaxie, dont le but est de compléter les voies stellaires.
-    /// </summary>
-    public void NotifyRolloverSeriesCompleted() => NotifySpecialProgress(MissionGoal.Serie, 1);
-
-    /// <summary>Le spinner vient d'être frappé. Chaque impact compte pour la mission « Comète de feu ».</summary>
-    public void NotifySpinnerHit() => NotifySpecialProgress(MissionGoal.Spinner, 1);
-
-    /// <summary>La bille vient de traverser le trou de ver de Galaxie.</summary>
-    public void NotifyWormholeCompleted() => NotifySpecialProgress(MissionGoal.Portail, 1);
-
-    /// <summary>Les trois soleils sont alignés : la supernova vient de se déclencher.</summary>
-    public void NotifySupernovaTriggered() => NotifySpecialProgress(MissionGoal.Supernova, 1);
-
-    private void NotifySpecialProgress(MissionGoal goal, int amount)
-    {
-        if (Active == null || Active.but != goal)
-        {
-            return;
-        }
-
-        progress = Mathf.Min(progress + Mathf.Max(1, amount), ActiveRequired);
-
-        ProgressChanged?.Invoke(progress, ActiveRequired);
-        UpdateMissionUI();
-
-        if (progress >= ActiveRequired)
-        {
-            CompleteActiveMission();
-        }
-    }
-
-    /// <summary>
     /// Le boss est vaincu. Point d'entrée prévu pour le futur <c>BossTarget</c> (GDD §Boss) : le
     /// boss n'existe pas encore, mais la mission 7 est déjà câblée dessus.
     /// </summary>
@@ -680,12 +549,12 @@ public class MissionManager : MonoBehaviour
                 GameManager.Instance.AddScore(nuitDeLInfoScore);
             }
 
-            GameManager.Instance.ShowMessage(FinalEventName, 3f);
+            GameManager.Instance.ShowMessage("NUIT DE L'INFO", 3f);
         }
 
         // L'annonce passe par l'événement, comme la progression : l'affichage qui la montre
         // choisit son texte, ce script ne connaît aucun écran.
-        Announced?.Invoke(FinalEventName);
+        Announced?.Invoke("NUIT DE L'INFO");
 
         if (MultiballManager.Instance != null)
         {
@@ -749,7 +618,7 @@ public class MissionManager : MonoBehaviour
         if (m == null)
         {
             missionText.text = nuitDeLInfoTriggered
-                ? (IsGalaxyScene ? "ALIGNEMENT GALACTIQUE DÉCLENCHÉ !" : "NUIT DE L'INFO DÉCLENCHÉE !")
+                ? "NUIT DE L'INFO DÉCLENCHÉE !"
                 : "MISSIONS TERMINÉES";
             return;
         }

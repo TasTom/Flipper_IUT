@@ -3862,7 +3862,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
   firstLevelScene: VosgesMania
-  galaxyScene: Galaxie
+  galaxyScene: GalaxieHorizon
   highScoreText: {fileID: 2081086229}
   controlsPanel: {fileID: 654748410}
   options: {fileID: 1927548965}

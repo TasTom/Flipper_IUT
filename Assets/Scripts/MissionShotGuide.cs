@@ -16,7 +16,6 @@ public class MissionShotGuide : MonoBehaviour
     [SerializeField] private Color couleurJackpot = new Color(1.00f, 0.78f, 0.15f);
     [SerializeField] private Color couleurBoss = new Color(1.00f, 0.25f, 0.20f);
     [SerializeField] private Color couleurCorrection = new Color(1.00f, 0.65f, 0.15f);
-    [SerializeField] private Color couleurSupernova = new Color(1.00f, 0.82f, 0.30f);
     [SerializeField] private Color couleurEteinte = new Color(0.08f, 0.10f, 0.14f);
 
     [Header("Animation")]
@@ -84,12 +83,7 @@ public class MissionShotGuide : MonoBehaviour
         CreateInsertFor("Ramp_IUT_In", new Vector3(0f, -0.02f, -0.75f));
         CreateInsertFor("Ramp_Vosges_In", new Vector3(0f, -0.02f, -0.75f));
         CreateInsertFor("Loop_At_Entry", new Vector3(0f, -0.02f, -0.75f));
-        CreateInsertFor("Loop_At_Exit", new Vector3(0f, -0.02f, -0.75f));
         CreateInsertFor("Boss_ProjetFinal", new Vector3(0f, -0.02f, -1.10f));
-        CreateInsertFor("Bumper_01", new Vector3(0f, 0.02f, -0.85f));
-        CreateInsertFor("Bumper_02", new Vector3(0f, 0.02f, -0.85f));
-        CreateInsertFor("Bumper_03", new Vector3(0f, 0.02f, -0.85f));
-        CreateInsertFor("Spinner", new Vector3(0f, -0.48f, -0.90f));
     }
 
     private void CreateInsertFor(string hostName, Vector3 localOffset)
@@ -164,25 +158,6 @@ public class MissionShotGuide : MonoBehaviour
         if (mission.but == MissionGoal.Rampe || mission.but == MissionGoal.LoopAt || mission.but == MissionGoal.Boss)
         {
             SetFlashing(mission.cible, couleurMission);
-        }
-        else if (mission.but == MissionGoal.Serie)
-        {
-            // Les voies du haut s'allument d'elles-mêmes : pas d'insert supplémentaire à guider.
-        }
-        else if (mission.but == MissionGoal.Spinner)
-        {
-            SetFlashing("Spinner", couleurMission);
-        }
-        else if (mission.but == MissionGoal.Portail)
-        {
-            SetFlashing("Loop_At_Entry", couleurMission);
-            SetFlashing("Loop_At_Exit", couleurMission);
-        }
-        else if (mission.but == MissionGoal.Supernova)
-        {
-            SetFlashing("Bumper_01", couleurSupernova);
-            SetFlashing("Bumper_02", couleurSupernova);
-            SetFlashing("Bumper_03", couleurSupernova);
         }
     }
 

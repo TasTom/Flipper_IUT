@@ -79,10 +79,6 @@ public class BossTarget : MonoBehaviour
     private int touches;
     private MaterialPropertyBlock blocEcran;
 
-    private bool IsGalaxyScene => gameObject.scene.name == "Galaxie";
-    private string BossName => IsGalaxyScene ? "TROU NOIR" : "PROJET FINAL";
-    private string CorrectShotHint => IsGalaxyScene ? "RAMPE NÉBULEUSE OU TROU DE VER" : "RAMPE IUT OU LOOP @";
-
     /// <summary>Étape courante du boss.</summary>
     public BossState State => etat;
 
@@ -138,9 +134,7 @@ public class BossTarget : MonoBehaviour
         {
             if (bonusActivation > 0) { GameManager.Instance.AddBonus(bonusActivation); }
 
-            GameManager.Instance.ShowMessage(IsGalaxyScene
-                ? $"TROU NOIR DÉSTABILISÉ  +{bonusActivation:N0}"
-                : $"BUG CRITIQUE DÉTECTÉ  +{bonusActivation:N0}", dureeMessage);
+            GameManager.Instance.ShowMessage($"BUG CRITIQUE DÉTECTÉ  +{bonusActivation:N0}", dureeMessage);
         }
 
         if (ScoreManager.Instance != null) ScoreManager.Instance.RecordBossActivated();
@@ -159,9 +153,7 @@ public class BossTarget : MonoBehaviour
 
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.ShowMessage(IsGalaxyScene
-                ? "ANOMALIE STABILISÉE — ALIGNEMENT EN COURS"
-                : "BUG CORRIGÉ — COMPILATION FINALE", dureeMessage);
+            GameManager.Instance.ShowMessage("BUG CORRIGÉ — COMPILATION FINALE", dureeMessage);
         }
         AudioManager.Instance?.Play(PinballSound.TargetValidated);
     }
@@ -211,9 +203,7 @@ public class BossTarget : MonoBehaviour
 
                     if (GameManager.Instance != null)
                     {
-                        GameManager.Instance.ShowMessage(IsGalaxyScene
-                            ? $"ANOMALIE DÉTECTÉE — {CorrectShotHint}"
-                            : "BUG DÉTECTÉ — RAMPE IUT OU LOOP @", dureeMessage);
+                        GameManager.Instance.ShowMessage("BUG DÉTECTÉ — RAMPE IUT OU LOOP @", dureeMessage);
                     }
                 }
                 else
@@ -222,9 +212,8 @@ public class BossTarget : MonoBehaviour
 
                     if (GameManager.Instance != null)
                     {
-                        GameManager.Instance.ShowMessage(IsGalaxyScene
-                            ? $"ANOMALIE  {touches} / {touchesPourDetection}"
-                            : $"BUG  {touches} / {touchesPourDetection}", 1f);
+                        GameManager.Instance.ShowMessage(
+                            $"BUG  {touches} / {touchesPourDetection}", 1f);
                     }
                 }
 
@@ -235,9 +224,7 @@ public class BossTarget : MonoBehaviour
                 // le joueur croirait que la touche n'a pas été prise en compte.
                 if (GameManager.Instance != null)
                 {
-                    GameManager.Instance.ShowMessage(IsGalaxyScene
-                        ? $"PRENDRE LA {CorrectShotHint}"
-                        : "PRENDRE LA RAMPE IUT OU LE LOOP @", 1.2f);
+                    GameManager.Instance.ShowMessage("PRENDRE LA RAMPE IUT OU LE LOOP @", 1.2f);
                 }
 
                 return;
@@ -249,7 +236,7 @@ public class BossTarget : MonoBehaviour
                 {
                     if (bonusCompilation > 0) { GameManager.Instance.AddBonus(bonusCompilation); }
 
-                    GameManager.Instance.ShowMessage($"{BossName} MAÎTRISÉ  +{bonusCompilation:N0}", 3f);
+                    GameManager.Instance.ShowMessage($"PROJET FINAL COMPILÉ  +{bonusCompilation:N0}", 3f);
                 }
 
                 // C'est ce qui débloque la mission 7 et, derrière, la Nuit de l'Info.

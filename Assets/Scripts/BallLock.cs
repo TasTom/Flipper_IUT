@@ -16,7 +16,6 @@ public class BallLock : MonoBehaviour
     private BallManager balls;
     private GameManager game;
     private bool lit, releasing;
-    private bool IsGalaxyScene => gameObject.scene.name == "Galaxie";
     public int LockedCount => locked.Count;
     public bool IsLit => lit;
     public bool IsReleasing => releasing;
@@ -32,7 +31,7 @@ public class BallLock : MonoBehaviour
     private void OnEnable() { if (balls != null) balls.BallsCleared += ResetLock; if (game != null) game.StateChanged += State; }
     private void OnDisable() { if (balls != null) balls.BallsCleared -= ResetLock; if (game != null) game.StateChanged -= State; StopAllCoroutines(); releasing = false; foreach (var ball in locked) if (ball != null && scoop != null) scoop.Eject(ball); locked.Clear(); }
     private void State(GameManager.GameState state) { if (state == GameManager.GameState.GameOver && balls != null) balls.ClearAll(); }
-    public void Arm() { if (enabled && !releasing && balls.LiveBallCount <= 1) { lit = true; Changed?.Invoke(); game?.ShowMessage(IsGalaxyScene ? "SAS ORBITAL ALLUMÉ — VISE LE SAS" : "LOCK ALLUMÉ — VISE LE SCOOP", 2f); } }
+    public void Arm() { if (enabled && !releasing && balls.LiveBallCount <= 1) { lit = true; Changed?.Invoke(); game?.ShowMessage("LOCK ALLUMÉ — VISE LE SCOOP", 2f); } }
     public bool TryLock(Rigidbody ball)
     {
         if (!enabled || !lit || releasing || ball == null || locked.Count >= config.lockCapacity || balls.LiveBallCount > 1) return false;
@@ -43,7 +42,7 @@ public class BallLock : MonoBehaviour
         {
             balls.SpawnBall(ballPrefab, replacement.position, replacement.rotation);
             game?.NotifyBallReturnedToLane();
-            game?.ShowMessage(IsGalaxyScene ? "BILLE CAPTURÉE 1/2 — RELANCE" : "BILLE VERROUILLÉE 1/2 — RELANCE", 2f);
+            game?.ShowMessage("BILLE VERROUILLÉE 1/2 — RELANCE", 2f);
         }
         return true;
     }
@@ -56,7 +55,7 @@ public class BallLock : MonoBehaviour
             yield return new WaitForSeconds(config.releaseSpacing);
         }
         releasing = false; Changed?.Invoke();
-        multiball?.TriggerLockedMultiball(); game?.ShowMessage(IsGalaxyScene ? "MULTIBALL — ALIGNEMENT GALACTIQUE" : "MULTIBALL — FIN DE SEMESTRE", 3f);
+        multiball?.TriggerLockedMultiball(); game?.ShowMessage("MULTIBALL — FIN DE SEMESTRE", 3f);
     }
     private void ResetLock() { StopAllCoroutines(); locked.Clear(); lit = false; releasing = false; Changed?.Invoke(); }
 }

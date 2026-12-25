@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -131,9 +130,6 @@ public class Bumper : MonoBehaviour
 
     /// <summary>Nombre de fois où ce bumper a été touché depuis le début de la partie.</summary>
     public int HitCount => hitCount;
-
-    /// <summary>Émis après chaque touche valide, avec la bille repoussée.</summary>
-    public event Action<Bumper, Rigidbody> Hit;
 
     /// <summary>
     /// Déclenche l'animation de course du chapeau sans passer par une collision.
@@ -305,7 +301,6 @@ public class Bumper : MonoBehaviour
         }
 
         StartBounce(collision.relativeVelocity.magnitude);
-        Hit?.Invoke(this, ball);
     }
 
     /// <summary>

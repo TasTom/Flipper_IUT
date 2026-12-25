@@ -1,0 +1,1757 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1641408d3d13c5d4e9da47f456751d14, type: 3}
+  m_Name: Legacy Data
+  m_EditorClassIdentifier: VisualPinball.Unity::VisualPinball.Unity.LegacyContainer
+  TableData:
+    StoragePrefix: 0
+    StorageIndex: -1
+    IsLocked: 0
+    EditorLayerName: 
+    EditorLayerVisibility: 1
+    Name: Galaxie Horizon
+    Left: 0
+    Right: 952.29297
+    Top: 0
+    Bottom: 1976.8416
+    BgEnableFss: 0
+    OverridePhysics: 0
+    OverridePhysicsFlipper: 0
+    Gravity: 1.762985
+    Friction: 0.075
+    Elasticity: 0.25
+    ElasticityFalloff: 0
+    Scatter: 0
+    DefaultScatter: 0
+    NudgeTime: 5
+    PlungerNormalize: 100
+    PlungerFilter: 0
+    PhysicsMaxLoops: 0
+    RenderDecals: 0
+    RenderEmReels: 0
+    Offset:
+    - 476
+    - 1081
+    Zoom: 0.5
+    StereoMaxSeparation: 0.015
+    StereoZeroParallaxDisplacement: 0.1
+    StereoOffset: 0
+    OverwriteGlobalStereo3D: 0
+    AngleTiltMax: 6.5
+    AngleTiltMin: 6.5
+    GlassHeight: 400
+    TableHeight: 0
+    Image: 
+    BallImage: 
+    BallImageFront: 
+    Notes: 
+    ScreenShot: 
+    DisplayBackdrop: 0
+    NumGameItems: 42
+    NumSounds: 0
+    NumTextures: 0
+    NumFonts: 0
+    NumCollections: 0
+    ImageBackdropNightDay: 0
+    ImageColorGrade: 
+    EnvImage: 
+    PlayfieldMaterial: 
+    LightAmbient:
+      Red: 0
+      Green: 0
+      Blue: 0
+      Alpha: 255
+    Light:
+    - Emission:
+        Red: 255
+        Green: 255
+        Blue: 240
+        Alpha: 255
+      Pos:
+        X: 0
+        Y: 0
+        Z: 0
+    LightHeight: 5000
+    LightRange: 4000000
+    LightEmissionScale: 4000000
+    EnvEmissionScale: 2
+    GlobalEmissionScale: 0.52
+    AoScale: 1.75
+    SsrScale: 1
+    UseReflectionForBalls: -1
+    PlayfieldReflectionStrength: 0.2941177
+    UseTrailForBalls: -1
+    BallTrailStrength: 0.4901961
+    BallPlayfieldReflectionStrength: 1
+    DefaultBulbIntensityScaleOnBall: 1
+    UseAA: -1
+    UseAO: -1
+    UseSSR: -1
+    UseFXAA: -1
+    BloomStrength: 1.8
+    ColorBackdrop:
+      Red: 35
+      Green: 35
+      Blue: 35
+      Alpha: 255
+    CustomColors:
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    - Red: 60
+      Green: 60
+      Blue: 60
+      Alpha: 0
+    GlobalDifficulty: 0.2
+    TableSoundVolume: 1
+    BallDecalMode: 0
+    TableMusicVolume: 1
+    TableAdaptiveVSync: -1
+    OverwriteGlobalDetailLevel: 0
+    OverwriteGlobalDayNight: 0
+    ShowGrid: 1
+    ReflectElementsOnPlayfield: 1
+    UserDetailLevel: 5
+    NumMaterials: 0
+    Code: 
+    BgRotation:
+    - 0
+    - 270
+    - 0
+    BgLayback:
+    - 0
+    - 36
+    - 0
+    BgInclination:
+    - 45
+    - 15
+    - 52
+    BgFov:
+    - 45
+    - 17
+    - 45
+    BgScaleX:
+    - 1
+    - 1.3
+    - 1.2
+    BgScaleY:
+    - 1
+    - 1.41
+    - 1.1
+    BgScaleZ:
+    - 1
+    - 1
+    - 1
+    BgOffsetX:
+    - 0
+    - 110
+    - 0
+    BgOffsetY:
+    - 30
+    - -86
+    - 30
+    BgOffsetZ:
+    - -200
+    - 400
+    - -50
+    BgImage:
+    - 
+    - 
+    - 
+    Materials: []
+    NumVpeGameItems: 0
+    BgCurrentSet: 0
+  Bumpers:
+    keys:
+    - Asteroide_1
+    - Asteroide_2
+    - Asteroide_3
+    values:
+    - StoragePrefix: 0
+      StorageIndex: 29
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Asteroide_1
+      Center:
+        X: 231.58875
+        Y: 377.95285
+      Radius: 44.465042
+      CapMaterial: 
+      RingMaterial: 
+      BaseMaterial: 
+      SocketMaterial: 
+      Threshold: 1
+      Force: 12
+      Scatter: 0
+      HeightScale: 90
+      RingSpeed: 0.5
+      Orientation: 0
+      RingDropOffset: 0
+      Surface: 
+      IsCapVisible: 1
+      IsBaseVisible: 1
+      IsRingVisible: 1
+      IsSocketVisible: 1
+      HitEvent: 1
+      IsCollidable: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+    - StoragePrefix: 0
+      StorageIndex: 30
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Asteroide_2
+      Center:
+        X: 400.18536
+        Y: 344.60406
+      Radius: 44.465042
+      CapMaterial: 
+      RingMaterial: 
+      BaseMaterial: 
+      SocketMaterial: 
+      Threshold: 1
+      Force: 12
+      Scatter: 0
+      HeightScale: 90
+      RingSpeed: 0.5
+      Orientation: 0
+      RingDropOffset: 0
+      Surface: 
+      IsCapVisible: 1
+      IsBaseVisible: 1
+      IsRingVisible: 1
+      IsSocketVisible: 1
+      HitEvent: 1
+      IsCollidable: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+    - StoragePrefix: 0
+      StorageIndex: 31
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Asteroide_3
+      Center:
+        X: 231.58875
+        Y: 537.2859
+      Radius: 44.465042
+      CapMaterial: 
+      RingMaterial: 
+      BaseMaterial: 
+      SocketMaterial: 
+      Threshold: 1
+      Force: 12
+      Scatter: 0
+      HeightScale: 90
+      RingSpeed: 0.5
+      Orientation: 0
+      RingDropOffset: 0
+      Surface: 
+      IsCapVisible: 1
+      IsBaseVisible: 1
+      IsRingVisible: 1
+      IsSocketVisible: 1
+      HitEvent: 1
+      IsCollidable: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+  Flippers:
+    keys:
+    - Flipper_Gauche
+    - Flipper_Droit
+    - Flipper_Haut
+    values:
+    - StoragePrefix: 0
+      StorageIndex: 26
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Flipper_Gauche
+      FlipperRadiusMin: 0
+      FlipperRadiusMax: 148
+      EndAngle: 70
+      Center:
+        X: 259.3794
+        Y: 1695.2296
+      Image: 
+      Surface: 
+      Material: 
+      RubberMaterial: 
+      Mass: 1
+      Strength: 3300
+      Elasticity: 0.8
+      ElasticityFalloff: 0.3
+      Friction: 0.7
+      Return: 0.06
+      RampUp: 0.5
+      TorqueDamping: 0.75
+      TorqueDampingAngle: 6
+      Scatter: 0
+      OverridePhysics: 0
+      IsVisible: 1
+      IsEnabled: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      IsDualWound: 0
+      OverrideMass: 0
+      OverrideStrength: 0
+      OverrideElasticity: 0
+      OverrideElasticityFalloff: 0
+      OverrideFriction: 0
+      OverrideReturnStrength: 0
+      OverrideCoilRampUp: 0
+      OverrideTorqueDamping: 0
+      OverrideTorqueDampingAngle: 0
+      OverrideScatterAngle: 0
+    - StoragePrefix: 0
+      StorageIndex: 27
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Flipper_Droit
+      FlipperRadiusMin: 0
+      FlipperRadiusMax: 148
+      EndAngle: -70
+      Center:
+        X: 611.3943
+        Y: 1695.2296
+      Image: 
+      Surface: 
+      Material: 
+      RubberMaterial: 
+      Mass: 1
+      Strength: 3300
+      Elasticity: 0.8
+      ElasticityFalloff: 0.3
+      Friction: 0.7
+      Return: 0.06
+      RampUp: 0.5
+      TorqueDamping: 0.75
+      TorqueDampingAngle: 6
+      Scatter: 0
+      OverridePhysics: 0
+      IsVisible: 1
+      IsEnabled: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      IsDualWound: 0
+      OverrideMass: 0
+      OverrideStrength: 0
+      OverrideElasticity: 0
+      OverrideElasticityFalloff: 0
+      OverrideFriction: 0
+      OverrideReturnStrength: 0
+      OverrideCoilRampUp: 0
+      OverrideTorqueDamping: 0
+      OverrideTorqueDampingAngle: 0
+      OverrideScatterAngle: 0
+    - StoragePrefix: 0
+      StorageIndex: 28
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Flipper_Haut
+      FlipperRadiusMin: 0
+      FlipperRadiusMax: 130
+      EndAngle: -72
+      Center:
+        X: 837.4249
+        Y: 1157.9437
+      Image: 
+      Surface: 
+      Material: 
+      RubberMaterial: 
+      Mass: 1
+      Strength: 3300
+      Elasticity: 0.8
+      ElasticityFalloff: 0.3
+      Friction: 0.7
+      Return: 0.06
+      RampUp: 0.5
+      TorqueDamping: 0.75
+      TorqueDampingAngle: 6
+      Scatter: 0
+      OverridePhysics: 0
+      IsVisible: 1
+      IsEnabled: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      IsDualWound: 0
+      OverrideMass: 0
+      OverrideStrength: 0
+      OverrideElasticity: 0
+      OverrideElasticityFalloff: 0
+      OverrideFriction: 0
+      OverrideReturnStrength: 0
+      OverrideCoilRampUp: 0
+      OverrideTorqueDamping: 0
+      OverrideTorqueDampingAngle: 0
+      OverrideScatterAngle: 0
+  Gates:
+    keys:
+    - Porte_Lanceur
+    - Porte_Retrofusee
+    - Porte_Orbite
+    values:
+    - StoragePrefix: 0
+      StorageIndex: 38
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Porte_Lanceur
+      Damping: 0.985
+      Elasticity: 0.3
+      Friction: 0.02
+      GateType: 1
+      GravityFactor: 0.25
+      IsCollidable: 1
+      IsReflectionEnabled: 1
+      IsVisible: 1
+      Material: 
+      Surface: 
+      Center:
+        X: 910.607
+        Y: 291.80182
+      IsTimerEnabled: 0
+      TimerInterval: 0
+    - StoragePrefix: 0
+      StorageIndex: 39
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Porte_Retrofusee
+      Damping: 0.985
+      Elasticity: 0.3
+      Friction: 0.02
+      GateType: 1
+      GravityFactor: 0.25
+      IsCollidable: 1
+      IsReflectionEnabled: 1
+      IsVisible: 1
+      Material: 
+      Surface: 
+      Center:
+        X: 40.75962
+        Y: 1237.6102
+      IsTimerEnabled: 0
+      TimerInterval: 0
+    - StoragePrefix: 0
+      StorageIndex: 40
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Porte_Orbite
+      Damping: 0.985
+      Elasticity: 0.3
+      Friction: 0.02
+      GateType: 1
+      GravityFactor: 0.25
+      IsCollidable: 1
+      IsReflectionEnabled: 1
+      IsVisible: 1
+      Material: 
+      Surface: 
+      Center:
+        X: 242.70502
+        Y: 75.96111
+      IsTimerEnabled: 0
+      TimerInterval: 0
+  HitTargets:
+    keys:
+    - Bouclier_1
+    - Bouclier_2
+    - Bouclier_3
+    values:
+    - StoragePrefix: 0
+      StorageIndex: 32
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Bouclier_1
+      DepthBias: 0
+      DisableLightingBelow: 0
+      DisableLightingTop: 0
+      DropSpeed: 0.5
+      IsReflectionEnabled: 1
+      RaiseDelay: 100
+      Elasticity: 0.35
+      ElasticityFalloff: 0.5
+      Friction: 0.2
+      IsCollidable: 1
+      IsDropped: 0
+      IsVisible: 1
+      IsLegacy: 0
+      OverwritePhysics: 1
+      RotZ: 0
+      Scatter: 0
+      Image: 
+      Material: 
+      PhysicsMaterial: 
+      TargetType: 1
+      Threshold: 1.5
+      UseHitEvent: 1
+      Position:
+        X: 463.1775
+        Y: 741.084
+        Z: 0
+      Size:
+        X: 30
+        Y: 30
+        Z: 30
+      IsTimerEnabled: 0
+      TimerInterval: 0
+    - StoragePrefix: 0
+      StorageIndex: 33
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Bouclier_2
+      DepthBias: 0
+      DisableLightingBelow: 0
+      DisableLightingTop: 0
+      DropSpeed: 0.5
+      IsReflectionEnabled: 1
+      RaiseDelay: 100
+      Elasticity: 0.35
+      ElasticityFalloff: 0.5
+      Friction: 0.2
+      IsCollidable: 1
+      IsDropped: 0
+      IsVisible: 1
+      IsLegacy: 0
+      OverwritePhysics: 1
+      RotZ: 0
+      Scatter: 0
+      Image: 
+      Material: 
+      PhysicsMaterial: 
+      TargetType: 1
+      Threshold: 1.5
+      UseHitEvent: 1
+      Position:
+        X: 503.93713
+        Y: 741.084
+        Z: 0
+      Size:
+        X: 30
+        Y: 30
+        Z: 30
+      IsTimerEnabled: 0
+      TimerInterval: 0
+    - StoragePrefix: 0
+      StorageIndex: 34
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Bouclier_3
+      DepthBias: 0
+      DisableLightingBelow: 0
+      DisableLightingTop: 0
+      DropSpeed: 0.5
+      IsReflectionEnabled: 1
+      RaiseDelay: 100
+      Elasticity: 0.35
+      ElasticityFalloff: 0.5
+      Friction: 0.2
+      IsCollidable: 1
+      IsDropped: 0
+      IsVisible: 1
+      IsLegacy: 0
+      OverwritePhysics: 1
+      RotZ: 0
+      Scatter: 0
+      Image: 
+      Material: 
+      PhysicsMaterial: 
+      TargetType: 1
+      Threshold: 1.5
+      UseHitEvent: 1
+      Position:
+        X: 544.6967
+        Y: 741.084
+        Z: 0
+      Size:
+        X: 30
+        Y: 30
+        Z: 30
+      IsTimerEnabled: 0
+      TimerInterval: 0
+  Kickers:
+    keys:
+    - Trou_Noir
+    - Trou_De_Ver
+    values:
+    - StoragePrefix: 0
+      StorageIndex: 35
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Trou_Noir
+      KickerType: 1
+      Center:
+        X: 503.93713
+        Y: 648.4485
+      Radius: 30
+      Scatter: 0
+      HitAccuracy: 0.7
+      HitHeight: 40
+      Orientation: 0
+      Material: 
+      Surface: 
+      FallThrough: 0
+      IsEnabled: 1
+      LegacyMode: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+    - StoragePrefix: 0
+      StorageIndex: 36
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Trou_De_Ver
+      KickerType: 1
+      Center:
+        X: 292.72818
+        Y: 915.2388
+      Radius: 27
+      Scatter: 0
+      HitAccuracy: 0.7
+      HitHeight: 40
+      Orientation: 0
+      Material: 
+      Surface: 
+      FallThrough: 0
+      IsEnabled: 1
+      LegacyMode: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+  Lights:
+    keys: []
+    values: []
+  Plungers:
+    keys:
+    - Plunger
+    values:
+    - StoragePrefix: 0
+      StorageIndex: 41
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Plunger
+      Type: 1
+      Center:
+        X: 912.45966
+        Y: 1945.3455
+      Width: 25
+      Height: 20
+      ZAdjust: 0
+      Stroke: 150
+      SpeedPull: 0.5
+      SpeedFire: 100
+      MechStrength: 100
+      ParkPosition: 0.16666667
+      ScatterVelocity: 0
+      MomentumXfer: 1
+      IsMechPlunger: 1
+      AutoPlunger: 0
+      AnimFrames: 1
+      Material: 
+      Image: 
+      IsVisible: 1
+      IsReflectionEnabled: 1
+      Surface: 
+      TipShape: 0 .34; 2 .6; 3 .64; 5 .7; 7 .84; 8 .88; 9 .9; 11 .92; 14 .92; 39 .84
+      RodDiam: 0.6
+      RingGap: 2
+      RingDiam: 0.94
+      RingWidth: 3
+      SpringDiam: 0.77
+      SpringGauge: 1.38
+      SpringLoops: 8
+      SpringEndLoops: 2.5
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Color:
+        Red: 207
+        Green: 196
+        Blue: 196
+        Alpha: 4
+  Primitives:
+    keys: []
+    values: []
+  Ramps:
+    keys:
+    - Rampe_Comete
+    - Rampe_Station
+    - Rampe_Quasar
+    values:
+    - StoragePrefix: 0
+      StorageIndex: 23
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Rampe_Comete
+      DepthBias: 0
+      Elasticity: 0.2
+      Friction: 0.08
+      HitEvent: 0
+      ImageWalls: 1
+      IsCollidable: 1
+      IsReflectionEnabled: 1
+      IsVisible: 1
+      LeftWallHeight: 60
+      OverwritePhysics: 1
+      RampType: 0
+      Scatter: 0
+      Image: 
+      Material: 
+      PhysicsMaterial: 
+      Threshold: 0
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+    - StoragePrefix: 0
+      StorageIndex: 24
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Rampe_Station
+      DepthBias: 0
+      Elasticity: 0.2
+      Friction: 0.08
+      HitEvent: 0
+      ImageWalls: 1
+      IsCollidable: 1
+      IsReflectionEnabled: 1
+      IsVisible: 1
+      LeftWallHeight: 60
+      OverwritePhysics: 1
+      RampType: 0
+      Scatter: 0
+      Image: 
+      Material: 
+      PhysicsMaterial: 
+      Threshold: 0
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+    - StoragePrefix: 0
+      StorageIndex: 25
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Rampe_Quasar
+      DepthBias: 0
+      Elasticity: 0.2
+      Friction: 0.08
+      HitEvent: 0
+      ImageWalls: 1
+      IsCollidable: 1
+      IsReflectionEnabled: 1
+      IsVisible: 1
+      LeftWallHeight: 60
+      OverwritePhysics: 1
+      RampType: 0
+      Scatter: 0
+      Image: 
+      Material: 
+      PhysicsMaterial: 
+      Threshold: 0
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+  Rubbers:
+    keys: []
+    values: []
+  Spinners:
+    keys:
+    - Spinner
+    values:
+    - StoragePrefix: 0
+      StorageIndex: 37
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Spinner
+      Center:
+        X: 59.28672
+        Y: 611.3943
+      Rotation: 0
+      Material: 
+      ShowBracket: 1
+      Height: 50
+      Length: 85.22466
+      Damping: 0.985
+      AngleMax: 0
+      AngleMin: 0
+      Elasticity: 0.3
+      IsVisible: 1
+      Image: 
+      Surface: 
+      IsTimerEnabled: 0
+      TimerInterval: 0
+  Surfaces:
+    keys:
+    - Mur_00_exterieur
+    - Mur_01_couloir
+    - Mur_02_orbiteG
+    - Mur_03_poche
+    - Mur_04_orbiteD
+    - Mur_05_epaule
+    - Mur_06_deflecteur
+    - Mur_07_horizon
+    - Mur_08_horizon
+    - Mur_09_rampeG
+    - Mur_10_rampeG
+    - Mur_11_rampeD
+    - Mur_12_rampeD
+    - Mur_13_entonnoir
+    - Mur_14_entonnoir
+    - Mur_15_scoop
+    - Mur_18_guideG
+    - Mur_19_guideD
+    - Mur_20_couloirshauts
+    - Mur_21_couloirshauts
+    - Mur_22_couloirshauts
+    - Sling_Gauche
+    - Sling_Droit
+    values:
+    - StoragePrefix: 0
+      StorageIndex: 0
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_00_exterieur
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 1
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_01_couloir
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 2
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_02_orbiteG
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 3
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_03_poche
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 4
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_04_orbiteD
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 5
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_05_epaule
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 6
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_06_deflecteur
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 7
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_07_horizon
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 8
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_08_horizon
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 9
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_09_rampeG
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 10
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_10_rampeG
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 11
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_11_rampeD
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 12
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_12_rampeD
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 13
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_13_entonnoir
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 14
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_14_entonnoir
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 15
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_15_scoop
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 16
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_18_guideG
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 17
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_19_guideD
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 18
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_20_couloirshauts
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 19
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_21_couloirshauts
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 20
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Mur_22_couloirshauts
+      HitEvent: 0
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 80
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 21
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Sling_Gauche
+      HitEvent: 1
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 60
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+    - StoragePrefix: 0
+      StorageIndex: 22
+      IsLocked: 0
+      EditorLayerName: 
+      EditorLayerVisibility: 1
+      Name: Sling_Droit
+      HitEvent: 1
+      IsDroppable: 0
+      IsFlipbook: 0
+      IsBottomSolid: 0
+      IsCollidable: 1
+      Threshold: 2
+      Image: 
+      SideImage: 
+      SideMaterial: 
+      TopMaterial: 
+      PhysicsMaterial: 
+      SlingShotMaterial: 
+      Inner: 1
+      DisplayTexture: 0
+      SlingshotForce: 60
+      SlingshotThreshold: 0
+      SlingshotAnimation: 1
+      Elasticity: 0.3
+      ElasticityFalloff: 0
+      Friction: 0.2
+      Scatter: 0
+      IsTopBottomVisible: 1
+      OverwritePhysics: 1
+      DisableLightingTop: 0
+      DisableLightingBelow: 0
+      IsSideVisible: 1
+      IsReflectionEnabled: 1
+      IsTimerEnabled: 0
+      TimerInterval: 0
+      Points: 0
+      IsDisabled: 0
+  Triggers:
+    keys: []
+    values: []
+  MetalWireGuides:
+    keys: []
+    values: []
+  Decals: []
+  DispReels: []
+  Flashers: []
+  LightSeqs: []
+  TextBoxes: []
+  Timers: []
+  Textures: []
+  Sounds: []

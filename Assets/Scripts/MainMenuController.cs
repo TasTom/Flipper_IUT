@@ -9,7 +9,7 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private string firstLevelScene = "VosgesMania";
 
     [Tooltip("Nom exact de la scène de la table Galaxie.")]
-    [SerializeField] private string galaxyScene = "Galaxie";
+    [SerializeField] private string galaxyScene = "GalaxieHorizon";
 
     [Header("Affichage Record")]
     [SerializeField] private TMP_Text highScoreText;
@@ -90,10 +90,10 @@ public class MainMenuController : MonoBehaviour
         Time.timeScale = 1f;
         TableSessionTransfer.Clear();
 
-        string target = string.IsNullOrWhiteSpace(galaxyScene) ? "Galaxie" : galaxyScene;
+        string target = string.IsNullOrWhiteSpace(galaxyScene) ? "GalaxieHorizon" : galaxyScene;
         if (SceneTransition.CanLoad(target))
         {
-            SceneTransition.Play(target, "GALAXIE", "Ligne 3 — Étoiles & Nébuleuses");
+            SceneTransition.Play(target, "GALAXIE", "Ligne 3 — Horizon");
         }
         else
         {

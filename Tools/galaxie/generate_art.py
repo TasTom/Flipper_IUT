@@ -1,10 +1,9 @@
 """Génère l'identité visuelle de la table Galaxie (thème espace / étoiles).
 
-Toutes les images sont procédurales et reproductibles :
-- GalaxiePlayfield.png : art imprimé du plateau (887 x 1774, même cadrage que VosgesPlayfield)
-- GalaxieSky.png       : ciel panoramique 2:1 pour la skybox
-- GalaxieBackglass.png : fond du fronton (1612 x 550)
-- GalaxieControlsCard.png / GalaxieRulesCard.png : cartes d'instructions (2912 x 1440)
+Toutes les images sont procédurales et reproductibles, dessinées pour la géométrie VPE d'Industries :
+- GalaxiePlayfield  : plateau 2048 x 4096, motifs calés sur les pièces
+- GalaxiePanel, GalaxiePlate* : plaques ; GalaxiePlanet*, GalaxieBlackHole : dessus de bumpers
+- GalaxieSky, GalaxieBackglass, GalaxieControlsCard, GalaxieRulesCard
 """
 from __future__ import annotations
 
@@ -145,19 +144,6 @@ def add_stars(base: Image.Image, seed: int, count: int, bright_count: int = 30,
     return out
 
 
-def glow_layer(size: tuple[int, int], draw_fn, blur: float, strength: float = 1.0) -> Image.Image:
-    w, h = size
-    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    draw_fn(ImageDraw.Draw(layer))
-    if blur > 0:
-        layer = layer.filter(ImageFilter.GaussianBlur(blur))
-    if strength != 1.0:
-        arr = np.asarray(layer, dtype=np.float32)
-        arr[..., 3] = np.clip(arr[..., 3] * strength, 0, 255)
-        layer = Image.fromarray(arr.astype(np.uint8), "RGBA")
-    return layer
-
-
 def draw_ringed_planet(canvas: Image.Image, cx: float, cy: float, r: float) -> Image.Image:
     w, h = canvas.size
     s = 2
@@ -247,172 +233,197 @@ def draw_ringed_planet(canvas: Image.Image, cx: float, cy: float, r: float) -> I
     return Image.alpha_composite(canvas.convert("RGBA"), down).convert("RGB")
 
 
-def draw_orbit_system(canvas: Image.Image, cx: float, cy: float) -> Image.Image:
-    """Système stellaire stylisé en haut du plateau (écho de la ligne de crête Vosges)."""
-    w, h = canvas.size
-    s = 2
-    hi = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
-    cx, cy = cx * s, cy * s
-
-    halo = Image.new("RGBA", hi.size, (0, 0, 0, 0))
-    hd = ImageDraw.Draw(halo)
-    for i, rr in enumerate([310, 230, 160, 110, 70]):
-        hd.ellipse((cx - rr * s, cy - rr * 0.7 * s, cx + rr * s, cy + rr * 0.7 * s), fill=(130, 90, 255, 18 + i * 6))
-    halo = halo.filter(ImageFilter.GaussianBlur(28 * s))
-    hi = Image.alpha_composite(hi, halo)
-    d = ImageDraw.Draw(hi)
-
-    orbits = [(72, 22, -10, 200, 280), (128, 39, -10, 170, 250), (200, 60, -10, 130, 230), (292, 90, -10, 95, 195)]
-    for rx, ry, tilt_deg, col_r, col_g in orbits:
-        tilt = math.radians(tilt_deg)
-        rx, ry = rx * s, ry * s
-        pts = []
-        for i in range(181):
-            a = 2 * math.pi * i / 180
-            ex, ey = math.cos(a) * rx, math.sin(a) * ry
-            pts.append((cx + ex * math.cos(tilt) - ey * math.sin(tilt),
-                        cy + ex * math.sin(tilt) + ey * math.cos(tilt)))
-        d.line(pts, fill=(col_r, col_g, 222, 130), width=max(1, int(1.2 * s)))
-    for i in range(5):
-        rr = (36 - i * 6) * s
-        d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=(255, 196 + i * 8, 96 + i * 14, 55 + i * 30))
-    d.ellipse((cx - 15 * s, cy - 15 * s, cx + 15 * s, cy + 15 * s), fill=(255, 250, 228, 255))
-    for ang in (0, 45, 90, 135):
-        a = math.radians(ang)
-        length = (118 if ang in (0, 90) else 68) * s
-        d.line((cx - math.cos(a) * length, cy - math.sin(a) * length,
-                cx + math.cos(a) * length, cy + math.sin(a) * length), fill=(255, 238, 196, 205), width=max(2, int(2.2 * s)))
-    for rx, ry, tilt_deg, ang_deg, radius, color in [
-        (128, 39, -10, 22, 8, (96, 222, 255)), (200, 60, -10, 158, 11, (255, 126, 178)),
-        (292, 90, -10, 58, 9, (255, 214, 130)), (72, 22, -10, 250, 5, (190, 170, 255)),
-    ]:
-        tilt = math.radians(tilt_deg)
-        a = math.radians(ang_deg)
-        ex, ey = math.cos(a) * rx * s, math.sin(a) * ry * s
-        px = cx + ex * math.cos(tilt) - ey * math.sin(tilt)
-        py = cy + ex * math.sin(tilt) + ey * math.cos(tilt)
-        rr = radius * s
-        d.ellipse((px - rr, py - rr, px + rr, py + rr), fill=color + (255,))
-        d.ellipse((px - rr * 1.9, py - rr * 1.9, px + rr * 1.9, py + rr * 1.9), outline=color + (110,), width=max(1, int(1.1 * s)))
-
-    return Image.alpha_composite(canvas.convert("RGBA"), hi.resize((w, h), Image.Resampling.LANCZOS)).convert("RGB")
+def star_field(img: Image.Image, seed: int, count: int, bright: int, scale: float) -> Image.Image:
+    """Champ d'étoiles fin, à la résolution finale : points nets et quelques halos."""
+    rng = random.Random(seed)
+    w, h = img.size
+    glow = Image.new("RGB", (w // 4, h // 4))
+    gd = ImageDraw.Draw(glow)
+    out = img.convert("RGB")
+    d = ImageDraw.Draw(out)
+    tints = [(255, 255, 255), (214, 230, 255), (255, 238, 208), (188, 226, 255), (255, 208, 228)]
+    for i in range(count + bright):
+        x, y, c = rng.uniform(0, w), rng.uniform(0, h), rng.choice(tints)
+        big = i >= count
+        k = 1.0 if big else rng.uniform(0.25, 0.8)
+        r = scale * (rng.uniform(1.5, 2.4) if big else rng.uniform(0.5, 1.1))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=tuple(int(v * k) for v in c))
+        if big:
+            g = r * 2.2
+            gd.ellipse(((x - g) / 4, (y - g) / 4, (x + g) / 4, (y + g) / 4), fill=tuple(v // 2 for v in c))
+    glow = glow.filter(ImageFilter.GaussianBlur(2.2 * scale)).resize((w, h), Image.Resampling.BICUBIC)
+    return Image.fromarray(np.clip(np.asarray(out, np.float32) + np.asarray(glow, np.float32), 0, 255).astype(np.uint8), "RGB")
 
 
-def draw_constellation_frame(canvas: Image.Image) -> Image.Image:
-    """Motif rétro-futuriste doré/cyan le long des bords : nœuds et circuits-constellations."""
-    w, h = canvas.size
-    s = 2
-    hi = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(hi)
+def space(width: int, height: int, seed: int, strength: float) -> Image.Image:
+    """Fond nébuleux calculé en petit puis agrandi : un dégradé n'a pas besoin de détail."""
+    small = add_nebula(gradient_background(width // 4, height // 4), seed=seed, strength=strength, band=True)
+    return Image.fromarray(small.astype(np.uint8), "RGB").resize((width, height), Image.Resampling.BICUBIC)
 
-    def poly(points, fill, width=2.0):
-        d.line([(x * s, y * s) for x, y in points], fill=fill, width=max(1, int(width * s)), joint="curve")
 
-    def node(x, y, r, col):
-        d.ellipse(((x - r) * s, (y - r) * s, (x + r) * s, (y + r) * s), fill=col, outline=(8, 8, 24, 255), width=max(1, int(1.1 * s)))
-        rr = r * 2.3
-        d.ellipse(((x - rr) * s, (y - rr) * s, (x + rr) * s, (y + rr) * s), outline=col[:3] + (130,), width=max(1, int(0.9 * s)))
+def label(d: ImageDraw.ImageDraw, xy, text: str, size: int, fill, name: str = "Barlow-Medium.ttf", spacing: int = 0) -> None:
+    """Texte centré sur xy, avec approche réglable."""
+    f = font(name, size)
+    width = sum(d.textlength(c, font=f) for c in text) + spacing * (len(text) - 1)
+    x, y = xy[0] - width / 2, xy[1]
+    for c in text:
+        d.text((x, y), c, font=f, fill=fill, anchor="lm")
+        x += d.textlength(c, font=f) + spacing
 
-    gold = (246, 196, 96, 225)
-    cyan = (90, 224, 255, 215)
-    cream = (250, 243, 224, 230)
 
-    left_paths = [
-        ([(18, 520), (48, 520), (70, 552), (70, 620), (98, 650), (98, 712)],
-         [(18, 690), (42, 690), (66, 716), (66, 800), (110, 844), (110, 930), (84, 956), (84, 1020)],
-         [(18, 880), (46, 880), (72, 906), (72, 980)],
-         [(22, 1110), (58, 1110), (88, 1080), (88, 1034)],
-         [(24, 1200), (52, 1200), (74, 1222), (74, 1300), (104, 1330), (104, 1380)],
-         [(18, 420), (56, 420), (78, 442), (78, 500)],
-         [(26, 1460), (56, 1460), (84, 1432), (84, 1380)]),
-        ([(869, 520), (839, 520), (817, 552), (817, 620), (789, 650), (789, 712)],
-         [(869, 690), (845, 690), (821, 716), (821, 800), (777, 844), (777, 930), (803, 956), (803, 1020)],
-         [(869, 880), (841, 880), (815, 906), (815, 980)],
-         [(865, 1110), (829, 1110), (799, 1080), (799, 1034)],
-         [(863, 1200), (835, 1200), (813, 1222), (813, 1300), (783, 1330), (783, 1380)],
-         [(869, 420), (831, 420), (809, 442), (809, 500)],
-         [(861, 1460), (831, 1460), (803, 1432), (803, 1380)]),
-    ]
-    for paths in left_paths:
-        color_set = [gold, cyan, gold, cyan, cream, gold, cyan]
-        for path, col in zip(paths, color_set):
-            poly(path, col[:3] + (165,), 1.8)
-            for x, y in path[1:]:
-                node(x, y, 3.6 if col == gold else 3.0, col if col != cream else gold)
-
-    for side in (-1, 1):
-        cx = w / 2 + side * w * 0.55
-        cy = h + 120
-        for radius, col, width in [(370, gold, 6), (315, cream, 9), (255, cyan, 4), (200, gold, 3)]:
-            bbox = ((cx - radius) * s, (cy - radius) * s, (cx + radius) * s, (cy + radius) * s)
-            start = 200 if side < 0 else 250
-            end = 262 if side < 0 else 340
-            d.arc(bbox, start, end, fill=col[:3] + (195,), width=int(width * s))
-
-    for (x, y, r, col) in [(52, 60, 14, gold), (w - 52, 60, 14, gold), (w - 78, 250, 7, cyan), (78, 250, 7, cyan)]:
-        pts = []
-        for i in range(8):
-            ang = math.pi * i / 4
-            rr = r if i % 2 == 0 else r * 0.38
-            pts.append((x + math.cos(ang) * rr, y + math.sin(ang) * rr))
-        d.polygon([(px * s, py * s) for px, py in pts], fill=col[:3] + (230,))
-
-    return Image.alpha_composite(canvas.convert("RGBA"), hi.resize((w, h), Image.Resampling.LANCZOS)).convert("RGB")
+# Repères du plateau VPE d'Industries, en mètres locaux (x vers la droite, z vers le fond).
+PF_WIDTH, PF_LENGTH = 0.5138, 1.1669
+PLANETS = [
+    ("Or", (0.2840, 0.4010), (255, 184, 84)),
+    ("Magenta", (0.3660, 0.3700), (255, 96, 178)),
+    ("Cyan", (0.3570, 0.2350), (84, 220, 255)),
+    ("Violet", (0.2780, 0.2680), (168, 128, 255)),
+]
+BLACK_HOLE, WORMHOLE = (0.1193, 0.3839), (0.1190, 0.5740)
+LYRE = [(0.0883, 0.6631), (0.0973, 0.6365), (0.1061, 0.6058)]
+ORION = [(0.3755, 0.6167), (0.3875, 0.6477), (0.3995, 0.6787)]
 
 
 def build_playfield() -> Image.Image:
-    W, H = 887, 1774
-    arr = gradient_background(W, H)
-    arr = add_nebula(arr, seed=1337, strength=0.95, band=True)
-    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
+    """Plateau 2048 x 4096. Chaque motif désigne une vraie pièce ; le centre reste calme."""
+    W, H = 2048, 4096
+    at = lambda p: (p[0] / PF_WIDTH * W, p[1] / PF_LENGTH * H)
+    img = star_field(space(W, H, 1337, 1.15), 20261223, 2600, 46, 1.7)
 
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    nx, ny = xx / (W - 1), yy / (H - 1)
-    dist = np.abs((nx * 0.75 - ny) + 0.24)
-    density = np.clip(0.32 + 0.60 * np.exp(-(dist ** 2) / 0.06), 0.20, 0.95)
-    img = add_stars(img, seed=20261222, count=1400, bright_count=26, density_map=density)
+    light = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(light)
 
-    # Zone de jeu centrale assombrie : les cibles et les libellés doivent rester lisibles.
-    arr = np.asarray(img, dtype=np.float32).copy()
-    cx, cy = W * 0.5, H * 0.46
-    rx, ry = W * 0.54, H * 0.27
-    veil = np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2))
-    arr *= (1.0 - 0.36 * veil)[..., None]
-    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
+    def ellipse(c, rx, ry, color, alpha, width):
+        d.ellipse((c[0] - rx, c[1] - ry, c[0] + rx, c[1] + ry), outline=color + (alpha,), width=width)
 
-    img = draw_orbit_system(img, W * 0.5, 258)
-    img = draw_ringed_planet(img, W * 0.5, 1300, 126)
+    # Système solaire : une étoile au centre des quatre planètes, orbites passant par elles.
+    cx = sum(at(p)[0] for _, p, _ in PLANETS) / 4
+    cy = sum(at(p)[1] for _, p, _ in PLANETS) / 4
+    for _, p, color in PLANETS:
+        x, y = at(p)
+        r = math.hypot(x - cx, y - cy)
+        ellipse((cx, cy), r, r, color, 90, 4)
+        ellipse((x, y), 196, 196, color, 150, 5)
+    for k in range(9):
+        r = 86 - k * 8
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 208 + k * 4, 120 + k * 14, 26 + k * 12))
+    for k in range(8):
+        a, r = math.pi * k / 4, 150 if k % 2 == 0 else 112
+        d.line((cx + math.cos(a) * 60, cy + math.sin(a) * 60, cx + math.cos(a) * r, cy + math.sin(a) * r), fill=(255, 226, 168, 210), width=5)
 
-    layer = glow_layer((W, H), lambda d: (
-        d.arc((-330, 980, 420, 1900), 290, 356, fill=(90, 224, 255, 150), width=4),
-        d.arc((470, 980, 1220, 1900), 184, 250, fill=(255, 92, 170, 140), width=4),
-        d.line((110, 640, 250, 520), fill=(255, 238, 196, 160), width=2),
-        d.line((760, 980, 640, 860), fill=(90, 224, 255, 160), width=2),
-    ), blur=3.0, strength=1.0)
-    img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+    def spiral(c, inner, outer, turns, colors):
+        for arm, color in enumerate(colors):
+            pts = []
+            for i in range(181):
+                t = i / 180
+                a = t * turns * 2 * math.pi + arm * 2 * math.pi / len(colors)
+                r = inner + (outer - inner) * t
+                pts.append((c[0] + math.cos(a) * r, c[1] + math.sin(a) * r))
+            for i in range(180):
+                d.line(pts[i:i + 2], fill=color + (int(215 * (1 - i / 200)),), width=max(2, int(11 * (1 - i / 210))))
 
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    constellations = [
-        [(360, 700), (420, 640), (486, 676), (528, 604), (600, 632)],
-        [(296, 968), (350, 1012), (420, 980), (392, 918), (446, 872)],
-        [(560, 1124), (512, 1092), (540, 1040), (610, 1052)],
-    ]
-    for pts in constellations:
-        od.line(pts, fill=(180, 205, 255, 78), width=1)
-        for px, py in pts:
-            od.ellipse((px - 2.4, py - 2.4, px + 2.4, py + 2.4), fill=(220, 236, 255, 175))
-    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    spiral(at(BLACK_HOLE), 150, 262, 0.55, [(255, 122, 48), (255, 184, 84), (255, 122, 48), (255, 184, 84)])
+    spiral(at(WORMHOLE), 98, 176, 0.75, [(84, 220, 255), (168, 128, 255), (255, 96, 178)])
 
-    img = draw_constellation_frame(img)
+    # Constellations : les trois inserts de chaque côté sont leurs étoiles.
+    for stars, color, side in ((LYRE, (255, 184, 84), 1), (ORION, (84, 220, 255), -1)):
+        pts = [at(p) for p in stars]
+        far = [(pts[0][0] + side * 150, pts[0][1] + 74), (pts[1][0] + side * 214, pts[1][1] - 20)] if side > 0 else \
+              [(pts[1][0] + side * 214, pts[1][1] + 8), (pts[2][0] + side * 150, pts[2][1] + 60)]
+        chain = pts + far if side > 0 else far[::-1] + pts[::-1]
+        d.line(chain, fill=color + (120,), width=4)
+        for x, y in far:
+            d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=(255, 255, 255, 230))
 
-    vig = Image.new("L", (W, H), 0)
-    vd = ImageDraw.Draw(vig)
-    vd.ellipse((-int(W * 0.18), -int(H * 0.08), int(W * 1.18), int(H * 1.08)), fill=255)
-    vig = vig.filter(ImageFilter.GaussianBlur(70))
-    dark = Image.new("RGB", (W, H), (3, 3, 14))
-    img = Image.composite(img, dark, vig)
+    # Voie lactée : traînée vers l'entrée de la rampe, dans l'axe des flèches lumineuses.
+    x0, y0, x1, y1 = 1100, 2420, 1500, 1830
+    for k in range(-3, 4):
+        d.line((x0 + k * 26, y0 + k * 18, x1 + k * 11, y1 + k * 8), fill=(168, 128, 255, 74 - abs(k) * 17), width=7)
+
+    # Couloirs latéraux, comme les guides imprimés d'Industries mais en trajectoires courbes.
+    for side, color in ((-1, (84, 220, 255)), (1, (255, 96, 178))):
+        for off, alpha, width in ((0, 170, 8), (16, 80, 4)):
+            pts = []
+            for i in range(61):
+                t = i / 60
+                bend = 760 - 180 * (1 - t) ** 2
+                pts.append((966 + side * (bend + off - 10), 2440 + t * 1020))
+            d.line(pts, fill=color + (alpha,), width=width)
+
+    glow = light.resize((W // 4, H // 4), Image.Resampling.BILINEAR).filter(ImageFilter.GaussianBlur(7)).resize((W, H), Image.Resampling.BICUBIC)
+    img = Image.alpha_composite(Image.alpha_composite(img.convert("RGBA"), glow), light).convert("RGB")
+
+    # Planète à anneaux derrière le titre : dessinée à part puis fondue, pour rester discrète.
+    box = (470, 2360, 1466, 2960)
+    crop = img.crop(box)
+    img.paste(Image.blend(crop, draw_ringed_planet(crop, 498, 250, 148), 0.92), box[:2])
+
+    d = ImageDraw.Draw(img)
+    label(d, (946, 2866), "GALAXIE", 216, CREAM, "BigShouldersDisplay-ExtraBold.ttf", 14)
+    label(d, (946, 3000), "ODYSSÉE EN SEPT ÉTAPES", 42, GOLD, spacing=4)
+    label(d, (at(WORMHOLE)[0] + 236, 1862), "TROU DE VER", 50, (150, 232, 255), spacing=3)
+    label(d, (at(BLACK_HOLE)[0] + 60, 1662), "TROU NOIR", 50, (255, 160, 96), spacing=3)
+    label(d, (760, 2300), "LYRE", 54, GOLD, spacing=8)
+    label(d, (1296, 2440), "ORION", 54, (150, 232, 255), spacing=8)
+    label(d, (1010, 2090), "VOIE LACTÉE", 50, (206, 184, 255), spacing=3)
     return img
+
+
+def build_panel() -> Image.Image:
+    """Tôle spatiale sans texte, pour toutes les plaques du plateau."""
+    img = space(1024, 2048, 91, 0.7)
+    img = Image.blend(img, Image.new("RGB", img.size, (30, 22, 74)), 0.42)
+    return star_field(img, 5, 420, 8, 1.2)
+
+
+def build_plate(size, word: str, sub: str, center, angle: float, font_size: int, color, seed: int) -> Image.Image:
+    """Plaque latérale : mot incliné dans l'axe de la pièce."""
+    w, h = size
+    img = Image.blend(space(w, h, seed, 0.8), Image.new("RGB", size, (34, 24, 84)), 0.45)
+    img = star_field(img, seed, 130, 4, 1.1)
+    layer = Image.new("RGBA", (1100, 300), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    label(d, (550, 120), word, font_size, CREAM + (255,), "BigShouldersDisplay-ExtraBold.ttf", 6)
+    half = d.textlength(word, font=font("BigShouldersDisplay-ExtraBold.ttf", font_size)) / 2 + 10
+    d.line((550 - half, 196, 550 + half, 196), fill=color + (255,), width=5)
+    label(d, (550, 228), sub, max(26, font_size // 5), color + (255,), spacing=3)
+    turned = layer.rotate(angle, expand=True, resample=Image.Resampling.BICUBIC)
+    img.paste(turned, (int(center[0] * w - turned.width / 2), int(center[1] * h - turned.height / 2)), turned)
+    return img
+
+
+def build_planet(color, seed: int, bands: float) -> Image.Image:
+    """Dessus de bumper : une planète éclairée, vue de face, cadrée sur le disque."""
+    n = 512
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    x, y = (xx - 256) / 236, (yy - 256) / 236
+    r = np.sqrt(x * x + y * y)
+    z = np.sqrt(np.clip(1 - r * r, 0, 1))
+    noise = fbm(n, n, seed, octaves=(26, 13, 6, 3))
+    stripe = 0.5 + 0.5 * np.sin((y * 0.94 + x * 0.34) * bands + (noise - 0.5) * 7)
+    tone = 0.42 + 0.44 * stripe + 0.30 * (noise - 0.5)
+    shade = np.clip(0.30 + 0.86 * (-0.42 * x - 0.52 * y + 0.74 * z), 0.16, 1.15)
+    base = np.array(color, np.float32)
+    light = base * 0.45 + 255 * 0.55
+    surface = (base[None, None] * (1 - stripe[..., None] * 0.55) + light[None, None] * stripe[..., None] * 0.55) * (tone * shade)[..., None] * 1.25
+    rim = np.exp(-((r - 0.985) / 0.035) ** 2)[..., None] * base * 0.9
+    out = np.where((r <= 1)[..., None], surface + rim, np.array([12, 9, 34], np.float32) + rim)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
+
+
+def build_black_hole() -> Image.Image:
+    """Dessus du bumper boss : disque d'accrétion autour d'un cœur noir."""
+    n = 512
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    x, y = (xx - 256) / 236, (yy - 256) / 236
+    r, a = np.sqrt(x * x + y * y), np.arctan2(y, x)
+    swirl = 0.62 + 0.38 * np.sin(a * 3 + r * 13) * (0.6 + 0.8 * fbm(n, n, 12))
+    disk = np.exp(-((r - 0.60) / 0.17) ** 2) * swirl
+    photon = np.exp(-((r - 0.405) / 0.022) ** 2)
+    out = disk[..., None] * np.array([255, 116, 34], np.float32) + (disk ** 3)[..., None] * np.array([40, 110, 90], np.float32)
+    out += photon[..., None] * np.array([255, 226, 176], np.float32) + np.array([9, 5, 20], np.float32) * np.clip(r - 0.4, 0, 1)[..., None] * 2
+    out[r < 0.39] = (2, 1, 5)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
 
 
 def build_sky() -> Image.Image:
@@ -435,91 +446,50 @@ def build_backglass() -> Image.Image:
     img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
     img = add_stars(img, seed=444, count=620, bright_count=14)
 
-    veil = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    vd = ImageDraw.Draw(veil)
-    vd.rounded_rectangle((18, 16, W - 18, H - 16), radius=26, fill=(5, 5, 26, 96), outline=(90, 224, 255, 130), width=2)
-    vd.rounded_rectangle((26, 24, W - 26, H - 24), radius=20, outline=(246, 196, 96, 90), width=1)
-    img = Image.alpha_composite(img.convert("RGBA"), veil).convert("RGB")
-
-    d = ImageDraw.Draw(img)
-    for rx, ry, col in [(430, 130, (90, 224, 255, 70)), (520, 170, (246, 196, 96, 55))]:
-        d.arc((W // 2 - rx, H // 2 - ry, W // 2 + rx, H // 2 + ry), 0, 360, fill=col, width=2)
-    for x, y, r in [(96, 72, 3), (W - 110, 88, 2), (W - 150, H - 80, 3), (120, H - 96, 2)]:
-        d.ellipse((x - r * 3, y - r * 3, x + r * 3, y + r * 3), fill=(255, 238, 196, 150))
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 250, 230, 255))
+    # Aucun tracé : les cartes et les textes du fronton occupent toute la surface.
     return img
 
 
-def build_card(title: str, rows: list[tuple[str, str]], path: str) -> None:
-    W, H = 2912, 1440
-    arr = gradient_background(W // 4, H // 4)
-    bg = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB").resize((W, H), Image.Resampling.BICUBIC)
-    bg = Image.fromarray(np.clip(np.asarray(bg, dtype=np.float32) * 0.9, 0, 255).astype(np.uint8), "RGB")
-    bg = add_stars(bg, seed=sum(ord(c) for c in title), count=260, bright_count=4, supersample=1)
-    img = bg.convert("RGB")
+def build_card(title: str, rows: list[tuple[str, str]]) -> Image.Image:
+    """Carte du tablier : grands corps, car elle est vue de loin."""
+    W, H = 2048, 1130
+    img = star_field(space(W, H, sum(map(ord, title)), 0.6), len(title), 160, 4, 1.6)
+    img = Image.blend(img, Image.new("RGB", (W, H), (22, 16, 60)), 0.5)
     d = ImageDraw.Draw(img)
-
-    d.rounded_rectangle((42, 42, W - 42, H - 42), radius=54, fill=(6, 6, 26), outline=(246, 196, 96), width=9)
-    d.rounded_rectangle((64, 64, W - 64, H - 64), radius=40, outline=(90, 224, 255), width=3)
-
-    title_font = font("BigShouldersDisplay-ExtraBold.ttf", 160)
-    tb = d.textbbox((0, 0), title, font=title_font)
-    d.text(((W - (tb[2] - tb[0])) / 2, 112), title, font=title_font, fill=(250, 243, 224))
-    d.line((300, 310, W - 300, 310), fill=(246, 196, 96), width=6)
-
-    key_font = font("BigShouldersDisplay-ExtraBold.ttf", 112)
-    row_font = font("Barlow-Medium.ttf", 92)
-    y = 408
-    step = 236
-    for key, label in rows:
-        kb = d.textbbox((0, 0), key, font=key_font)
-        lb = d.textbbox((0, 0), label, font=row_font)
-        key_w = kb[2] - kb[0]
-        label_w = lb[2] - lb[0]
-        gap = 96
-        total = key_w + gap + label_w
-        x = (W - total) / 2
-        d.text((x, y + 10), key, font=key_font, fill=(246, 196, 96))
-        d.text((x + key_w + gap, y), label, font=row_font, fill=(226, 236, 255))
-        y += step
-
-    for i in range(5):
-        x = W / 2 - 240 + i * 120
-        d.polygon([(x, H - 105), (x + 9, H - 93), (x + 24, H - 90), (x + 9, H - 84),
-                   (x, H - 68), (x - 9, H - 84), (x - 24, H - 90), (x - 9, H - 93)], fill=(246, 196, 96))
-
-    # Puissance de deux : évite les défauts de compression NPOT des petites cartes imprimées.
-    img.resize((2048, 1024), Image.Resampling.LANCZOS).save(path, optimize=True)
+    d.rounded_rectangle((26, 26, W - 26, H - 26), radius=60, outline=GOLD, width=12)
+    label(d, (W / 2, 150), title, 176, CREAM, "BigShouldersDisplay-ExtraBold.ttf", 10)
+    d.line((220, 262, W - 220, 262), fill=GOLD, width=6)
+    key, text = font("BigShouldersDisplay-ExtraBold.ttf", 126), font("Barlow-Medium.ttf", 92)
+    step = (H - 330) / len(rows)
+    for i, (k, v) in enumerate(rows):
+        y = 262 + 34 + step * (i + 0.5)
+        d.text((W * 0.35, y), k, font=key, fill=GOLD, anchor="rm")
+        d.text((W * 0.385, y), v, font=text, fill=(232, 238, 255), anchor="lm")
+    return img
 
 
 def main():
-    scene_path = os.path.join(OUT, "GalaxiePlayfield.png")
-    build_playfield().save(scene_path, optimize=True)
-    print("écrit", scene_path)
+    def save(name: str, image: Image.Image) -> None:
+        path = os.path.join(OUT, name + ".png")
+        image.save(path)
+        print("écrit", path)
 
-    sky_path = os.path.join(OUT, "GalaxieSky.png")
-    build_sky().save(sky_path, optimize=True)
-    print("écrit", sky_path)
-
-    bg_path = os.path.join(OUT, "GalaxieBackglass.png")
-    build_backglass().save(bg_path, optimize=True)
-    print("écrit", bg_path)
-
-    build_card("COMMANDES", [
-        ("Q", "FLIPPER GAUCHE"),
-        ("D", "FLIPPER DROIT"),
-        ("ESPACE", "CHARGER / LANCER"),
-        ("ÉCHAP", "PAUSE"),
-    ], os.path.join(OUT, "GalaxieControlsCard.png"))
-    print("écrit", os.path.join(OUT, "GalaxieControlsCard.png"))
-
-    build_card("ODYSSÉE GALACTIQUE", [
-        ("3 SOLEILS", "ALIGNER PUIS SUPERNOVA"),
-        ("TROU DE VER", "TRAVERSER L'ORBITE"),
-        ("SPINNER", "ALLUMER LA COMÈTE"),
-        ("TROU NOIR", "OBJECTIF FINAL"),
-    ], os.path.join(OUT, "GalaxieRulesCard.png"))
-    print("écrit", os.path.join(OUT, "GalaxieRulesCard.png"))
+    save("GalaxiePlayfield", build_playfield())
+    save("GalaxiePanel", build_panel())
+    save("GalaxiePlateLeftSling", build_plate((512, 1081), "GALAXIE", "SECTEUR 7", (0.42, 0.50), 75, 150, GOLD, 21))
+    save("GalaxiePlateRightSling", build_plate((512, 1054), "ODYSSÉE", "SECTEUR 7", (0.56, 0.50), 75, 150, (255, 130, 196), 22))
+    save("GalaxiePlateRight", build_plate((512, 1547), "ORION", "CONSTELLATION", (0.42, 0.40), 90, 190, CYAN, 23))
+    save("GalaxiePlateLeft", build_plate((512, 2127), "LYRE", "CONSTELLATION", (0.70, 0.44), 90, 132, GOLD, 24))
+    for i, (name, _, color) in enumerate(PLANETS):
+        save("GalaxiePlanet" + name, build_planet(color, 40 + i, (15, 7, 11, 19)[i]))
+    save("GalaxieBlackHole", build_black_hole())
+    save("GalaxieSky", build_sky())
+    save("GalaxieBackglass", build_backglass())
+    save("GalaxieControlsCard", build_card("COMMANDES", [
+        ("Q / A", "FLIPPER GAUCHE"), ("D", "FLIPPER DROIT"), ("ESPACE", "CHARGER / LANCER"), ("ÉCHAP", "PAUSE")]))
+    save("GalaxieRulesCard", build_card("ODYSSÉE", [
+        ("3 ÉTOILES", "ALLUMER LYRE OU ORION"), ("RAMPE", "SUIVRE LA VOIE LACTÉE"),
+        ("SCOOP", "PASSER LE TROU DE VER"), ("4 PLANÈTES", "SUPERNOVA")]))
 
 
 if __name__ == "__main__":

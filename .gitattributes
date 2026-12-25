@@ -178,3 +178,9 @@ Assets/Art/Galaxie/*.png -filter -diff -merge -text
 
 # Ambiance originale de Galaxie (~2,8 Mo) : stockage Git direct (hors quota LFS)
 Assets/Audio/Galaxie/*.wav -filter -diff -merge -text
+
+# Table Galaxie — Horizon (~22 Mo) : stockage Git direct (hors quota LFS)
+Assets/Art/Horizon/*.png -filter -diff -merge -text
+Assets/Models/Horizon/*.fbx -filter -diff -merge -text
+Docs/Galaxie/*.png -filter -diff -merge -text
+Tools/galaxie/art-source/*.png -filter -diff -merge -text

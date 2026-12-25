@@ -395,7 +395,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private bool SupportsOnlineScores => gameObject.scene.name == "VosgesMania" || gameObject.scene.name == "Industries" || gameObject.scene.name == "Galaxie";
+    private bool SupportsOnlineScores => gameObject.scene.name == "VosgesMania" || gameObject.scene.name == "Industries" || gameObject.scene.name == "Galaxie" || gameObject.scene.name == "GalaxieHorizon";
 
     private void SpawnBall()
     {

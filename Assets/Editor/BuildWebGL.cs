@@ -30,7 +30,7 @@ public static class BuildWebGL
         "Assets/Scenes/Main.unity",
         "Assets/Scenes/VosgesMania.unity",
         "Assets/Scenes/Industries.unity",
-        "Assets/Scenes/Galaxie.unity",
+        "Assets/Scenes/GalaxieHorizon.unity",
     };
 
     [MenuItem("Pinball/WebGL/Build Vosges Mania")]

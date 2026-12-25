@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dbd3b7871f5dc64db662723928aa688, type: 3}
+  m_Name: GalaxieTheme
+  m_EditorClassIdentifier: Assembly-CSharp::VpeTableTheme
+  tableName: "Vosges Mania \u2014 Galaxie"
+  firstBank: LYRE
+  secondBank: ORION
+  bothBanks: LYRE ET ORION
+  bankLoaded: "{0} ALLUM\xC9E \xB7 PRENEZ LA RAMPE"
+  bankProcessed: "{0} EN ROUTE \xB7 VISEZ LE TROU DE VER"
+  bothProcessed: "{0} EN ROUTE \xB7 VISEZ LE TROU DE VER"
+  delivered: TROU DE VER +{0}
+  multiballStart: "ALIGNEMENT GALACTIQUE \xB7 MULTIBALL"
+  multiballGoal: "MULTIBALL \xB7 VISEZ LE TROU DE VER"
+  multiballEnd: "FIN DU MULTIBALL \xB7 UNE BILLE EN JEU"
+  jackpot: JACKPOT STELLAIRE +{0}
+  bossStart: "TROU NOIR OUVERT \xB7 FRAPPEZ-LE"
+  bossHit: "TROU NOIR TOUCH\xC9"
+  bossDefeated: "TROU NOIR REFERM\xC9"
+  ballSaved: "BILLE SAUV\xC9E !"

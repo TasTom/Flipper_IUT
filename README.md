@@ -1,7 +1,7 @@
 # Vosges Mania - Flipper 3D
 
 Projet de flipper 3D développé sous **Unity 6000.6.0f1 + URP 17.6.0** dans le cadre du BUT Informatique.
-Le jeu propose une expérience d'arcade articulée autour de trois tables thématiques (Campus & Forêt vosgienne sur `VosgesMania`, l'Atelier des Vosges sur `Industries`, et l'Odyssée Galaxie sur `Galaxie`), un système de score avec multiplicateurs, un classement mondial en ligne (Top 100) et une gestion complète du cycle de partie.
+Le jeu propose une expérience d'arcade articulée autour de trois tables thématiques (Campus & Forêt vosgienne sur `VosgesMania`, l'Atelier des Vosges sur `Industries`, et Galaxie — Horizon sur `GalaxieHorizon`), un système de score avec multiplicateurs, un classement mondial en ligne (Top 100) et une gestion complète du cycle de partie.
 
 ---
 
@@ -25,7 +25,7 @@ Ce projet a été réalisé en C# avec le moteur de jeu Unity (URP). L'objectif 
 - Système de score dynamique avec combos, multiplicateurs et bonus de fin de bille.
 - Architecture multi-scènes gérant la progression entre les tables.
 - Menu principal avec sauvegarde locale du meilleur score, classement mondial et accès direct aux tables **Vosges Mania** et **Galaxie**.
-- Table **Galaxie — Odyssée Galactique** : thème espace / étoiles, planète à anneaux animée, décors nébuleux, bumpers Soleil / Nébuleuse / Comète, 7 missions spatiales et finale « Alignement galactique ».
+- Table **Galaxie — Horizon** : table originale à trois flippers, trou noir, aimant « fronde », Station qui amarre les billes, cinq missions planètes et multiballs.
 - Options (menu principal et pause) : volume, difficulté (Novice / Standard / Expert, mémorisée), remappage des touches, retour au menu et sortie.
 - Support du clavier et de la borne xin-mo (flippers et lanceur).
 - Cartes d'instructions directement intégrées sur la table (apron).
@@ -66,17 +66,23 @@ La progression ne dépend pas uniquement de la perte des billes, mais du score a
 - **Table 2 : Industries — Atelier des Vosges** (`Assets/Scenes/Industries.unity`)
   - Deuxième environnement avec barème et contraintes de jeu plus exigeants.
 
-- **Table Galaxie — Odyssée Galactique** (`Assets/Scenes/Galaxie.unity`)
-  - Accessible directement depuis le bouton **GALAXIE** du menu principal, indépendamment de la progression Vosges Mania → Industries.
-  - **Mécaniques originales, absentes des autres tables** :
-    - **Alignement des trois soleils → Supernova** : toucher les bumpers doré, cyan et magenta allume leurs balises autour de la planète. Les trois alignés déclenchent une Supernova (bonus, multiplicateur en hausse, puis bonus à chaque coup de bumper pendant 12 s).
-    - **Trou de ver** : franchir l'entrée du loop téléporte la bille vers la sortie opposée avec une impulsion orbitale, sous deux anneaux lumineux cyan et magenta.
-    - **Comète de feu** : le spinner alimente une mission dédiée (3 impacts).
-    - **Pluie d'étoiles** : compléter les trois voies stellaires du haut.
-  - Sept missions : Décollage (rampe Nébuleuse), Constellation (cibles Sirius / Véga / Rigel), Pluie d'étoiles (voies stellaires), Comète de feu (spinner ×3), Trou de ver (portail ×2), Supernova (alignement des soleils, débloque le Trou Noir), Trou Noir (boss) puis Alignement galactique.
+- **Table Galaxie — Horizon** (`Assets/Scenes/GalaxieHorizon.unity`) : table originale, plan, modèles, affiche et règles compris. Accessible depuis le bouton **GALAXIE** du menu principal, indépendamment de la progression Vosges Mania → Industries.
+  - **Mécanismes** : trou noir qui avale puis recrache la bille par un jet, aimant « fronde » (la bille est retenue, un flipper la tire vers le tir visé), disque tournant, trois flippers, deux rampes, Station qui amarre les billes, rétrofusée, boucliers.
+  - **Règles** (`Assets/Scripts/Horizon/HorizonRules.cs`) : cinq missions planètes, trois multiballs et un final « Big Bang », tirs d'adresse, combos, bille bonus.
+  - **Géométrie** : source unique `Tools/galaxie/plan_table.py` (cotes en mm) → `Assets/Data/HorizonLayout.json`. Modèles : `Tools/blender/build_horizon.py`. Impressions : `Tools/galaxie/horizon_art.py`.
+  - **Flipper > Galaxie > Construire Galaxie Horizon** régénère toute la scène ; les réglages faits à la main dans cette scène sont alors perdus.
+- **Ancienne table Galaxie — Odyssée Galactique** (`Assets/Scenes/Galaxie.unity`)
+  - Remplacée par **Horizon** dans le menu et dans la version web. La scène reste dans le projet : le générateur d'Horizon y reprend l'interface et les gestionnaires.
+  - **Base technique : la table Industries** (même plateau et même physique VPE). Le décor, les matériaux, les textes et les règles sont propres à Galaxie ; Industries n'est pas modifiée.
+  - **Boucle principale** : trois étoiles d'une constellation (Lyre à gauche, Orion à droite), puis la rampe, puis le trou de ver. Les deux constellations livrées ensemble lancent le multiball « Alignement galactique ».
+  - **Mécaniques propres à la table** :
+    - **Quatre planètes → Supernova** : chaque bumper touché allume son anneau. Les quatre alignés ouvrent une supernova de 12 s (multiplicateur en hausse, bonus à chaque coup).
+    - **Trou de ver** : la bille captée par le scoop ressort au-dessus de l'un des quatre couloirs du haut.
+    - **Trou noir** : trois étoiles touchées l'ouvrent ; trois coups le referment.
+  - **Odyssée en sept étapes**, affichée sur le fronton : Décollage (rampe), Constellation, Pluie d'étoiles (4 couloirs du haut), Comète de feu (12 tours de spinner), Trou de ver (×2), Supernova, Trou noir. Elle recommence avec un bonus une fois terminée.
   - **Ambiance spatiale originale** : boucle musicale synthétisée de 32 s (`Assets/Audio/Galaxie/AmbianceGalaxie.wav`) propre à Galaxie.
   - Mêmes contrôles clavier / borne que Vosges Mania ; difficulté et options partagées.
-  - La scène est régénérable via **Flipper > Galaxie > Construire la table Galaxie**, les visuels via `python Tools/galaxie/generate_art.py` et l'ambiance via `python Tools/galaxie/generate_audio.py`.
+  - **Flipper > Galaxie > Réappliquer l'habillage** remet le thème sur la scène existante ; **Repartir d'Industries…** la recopie entièrement (les réglages manuels sont alors perdus). Côté fichiers, régénérer les visuels via `python Tools/galaxie/generate_art.py` et l'ambiance via `python Tools/galaxie/generate_audio.py`.
 
 ### Système de score et combos
 - **Multiplicateur global :** Peut monter jusqu'à ×5 en enchaînant les rampes ou en complétant des séries de cibles.
@@ -132,6 +138,7 @@ Les paramètres principaux peuvent être ajustés directement depuis l'inspecteu
    - Index `2` : `Assets/Scenes/VosgesMania.unity`
    - Index `3` : `Assets/Scenes/Industries.unity`
    - Index `4` : `Assets/Scenes/Galaxie.unity`
+   - Index `5` : `Assets/Scenes/GalaxieHorizon.unity`
 4. Ouvrir la scène `MainMenu` et lancer le mode **Play**.
 5. Pour un build WebGL : menu **Pinball > WebGL > Build Vosges Mania** (ou `-executeMethod BuildWebGL.BuildFromCommandLine` en batchmode).
 

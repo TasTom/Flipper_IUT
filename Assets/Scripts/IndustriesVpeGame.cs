@@ -9,7 +9,13 @@ using VisualPinball.Unity;
 using VisualPinball.Unity.Simulation;
 using VpeBallManager = VisualPinball.Unity.BallManager;
 
-/// <summary>Règles d'Industries : cycle de partie partagé, contacts et physique exécutés par VPE.</summary>
+/// <summary>Coups majeurs d'une table VPE, pour les règles propres à un thème.</summary>
+public enum VpeShot { Ramp, BankLoaded, Scoop, MultiballStarted, BossDefeated }
+
+/// <summary>
+/// Règles des tables VPE (Industries, Galaxie) : cycle de partie partagé, contacts et physique
+/// exécutés par VPE. Le vocabulaire vient d'un <see cref="VpeTableTheme"/> facultatif.
+/// </summary>
 [DisallowMultipleComponent]
 public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
 {
@@ -22,10 +28,19 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
     [SerializeField] private bool compactObjectivesLabel;
     [SerializeField] private BumperComponent automateBumper;
     [SerializeField] private GameObject automateModel;
+    [Tooltip("Vocabulaire de la table. Vide : textes d'Industries.")]
+    [SerializeField] private VpeTableTheme theme;
+    [Tooltip("Sorties du trou de ver : la bille captée par le scoop ressort à l'une d'elles, dans l'axe Z du repère. Vide : éjection normale.")]
+    [SerializeField] private Transform[] wormholeExits = Array.Empty<Transform>();
+    [Tooltip("Vitesse de sortie du trou de ver, en mètres par seconde.")]
+    [SerializeField, Min(0f)] private float wormholeSpeed = .35f;
     [Tooltip("Durée du Ball Saver après lancement sur Industries, en secondes.")]
     [SerializeField] private float ballSaverDuration = 8f;
     private float ballSaverEnd = float.NegativeInfinity;
     private bool ballSaverUsed;
+    private bool ownsTheme;
+    private int nextWormholeExit;
+    private GameObject ballPrefab;
     private Player player;
     private TableApi api;
     private FlipperApi left, right;
@@ -43,6 +58,7 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
     private IndustriesProduction production;
     private IndustriesAutomate automate;
     private IndustriesAutomateFx automateFx;
+    private readonly RampPassage rampPassage = new RampPassage();
     private readonly HashSet<int> drains = new HashSet<int>();
     private readonly Dictionary<int, Transform> liveBalls = new Dictionary<int, Transform>();
     private bool startingMultiball;
@@ -56,7 +72,12 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
     public int AutomateHits => automate?.Hits ?? 0;
     public int TargetsLit { get { int count = 0; for (int i = 0; i < 6; i++) if ((targets & (1 << i)) != 0) count++; return count; } }
     public int LitTargetMask=>targets;
-    public string Name => "Vosges Mania — Industries";
+    public string Name => theme != null ? theme.tableName : "Vosges Mania — Industries";
+    /// <summary>Vrai quand un contact compte : partie en cours, ni pause ni transition.</summary>
+    public bool AcceptsHits => CanScore();
+    public int AutomateRequiredHits => automate?.RequiredHits ?? 0;
+    /// <summary>Émis après l'attribution des points du coup.</summary>
+    public event Action<VpeShot> ShotMade;
 
     public GamelogicEngineSwitch[] RequestedSwitches { get; } = {
         new GamelogicEngineSwitch("s_left_flipper"), new GamelogicEngineSwitch("s_right_flipper"),
@@ -85,6 +106,12 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
     private void Awake()
     {
         WebGLSimulationFallback.ApplyNow();
+        if (theme == null)
+        {
+            theme = ScriptableObject.CreateInstance<VpeTableTheme>();
+            theme.hideFlags = HideFlags.DontSave;
+            ownsTheme = true;
+        }
         if (game == null) game = FindAnyObjectByType<GameManager>();
         if (score == null) score = FindAnyObjectByType<ScoreManager>();
         if (input == null) input = FindAnyObjectByType<InputRouter>();
@@ -115,6 +142,7 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
         plunger = api.Plunger("Plunger"); trough = api.Trough("Trough"); scoop = api.Kicker("Kicker1");
         var troughComponent = GetComponentInChildren<TroughComponent>();
         var releaseComponent = troughComponent != null ? troughComponent.PlayfieldExitKicker : null;
+        if (troughComponent != null) ballPrefab = troughComponent.Ball;
         if (releaseComponent != null)
         {
             ballRelease = api.Kicker(releaseComponent);
@@ -265,10 +293,11 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
             {
                 automateFx.Activate();
                 audio?.PlayAutomateMotor();
-                game.ShowMessage("AUTOMATE DÉRÉGLÉ · VISEZ LE BUMPER ROUGE", 3.2f);
+                game.ShowMessage(theme.bossStart, 3.2f);
             }
             else if (loaded && !AutomateActive)
-                game.ShowMessage((index < 3 ? "BOIS" : "TEXTILE") + " CHARGÉ · VISER LA RAMPE", 2f);
+                game.ShowMessage(string.Format(theme.bankLoaded, BankName(index / 3)), 2f);
+            if (loaded) ShotMade?.Invoke(VpeShot.BankLoaded);
         }
         else targets |= 1 << index;
         if (production == null && targets == 63)
@@ -326,7 +355,7 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
             RefreshObjectives();
             if (liveBalls.Count > (liveBalls.ContainsKey(ballId) ? 1 : 0))
             {
-                game.ShowMessage("FIN DU MULTIBALL · UNE BILLE EN JEU", 2f);
+                game.ShowMessage(theme.multiballEnd, 2f);
                 return;
             }
         }
@@ -343,7 +372,7 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
             ballSaverUsed = true;
             audio?.Play(IndustriesSound.Bonus);
             game.NotifyBallReturnedToLane();
-            game.ShowMessage("BILLE SAUVÉE !", 1.8f);
+            game.ShowMessage(theme.ballSaved, 1.8f);
             QueueServe();
             return;
         }
@@ -359,29 +388,36 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
             score.RecordHit(ScoreElement.IutRamp, this, config.processingBonus, allowRepeat: true);
             audio?.Play(IndustriesSound.Bonus);
             if (!AutomateActive)
-                game.ShowMessage((line == 0 ? "BOIS" : "TEXTILE") + " TRANSFORMÉ · VISER LIVRAISON", 2f);
+                game.ShowMessage(string.Format(theme.bankProcessed, BankName(line)), 2f);
             RefreshObjectives();
         }
     }
     private void OnSharedRoute(bool entry, int ball)
     {
         if (!CanScore() || production == null) return;
+        bool completed = rampPassage.Track(entry, ball, Time.time, config.productionRouteSeconds);
         int transformed = 0;
         for (int line = 0; line < 2; line++)
         {
             if (entry) production.Enter(line, ball, Time.time);
             else if (production.Exit(line, ball, Time.time)) transformed |= 1 << line;
         }
-        if (transformed == 0) return;
+        if (transformed == 0)
+        {
+            if (completed) ShotMade?.Invoke(VpeShot.Ramp);
+            return;
+        }
         score.RecordHit(ScoreElement.IutRamp, this, config.processingBonus * (transformed == 3 ? 2 : 1), allowRepeat: true);
         audio?.Play(IndustriesSound.Bonus);
         if (!AutomateActive)
         {
-            string material = transformed == 3 ? "BOIS ET TEXTILE" : transformed == 1 ? "BOIS" : "TEXTILE";
-            game.ShowMessage(material + " TRANSFORMÉ" + (transformed == 3 ? "S" : "") + " · VISER LIVRAISON", 2f);
+            game.ShowMessage(transformed == 3 ? string.Format(theme.bothProcessed, theme.bothBanks)
+                : string.Format(theme.bankProcessed, BankName(transformed - 1)), 2f);
         }
         RefreshObjectives();
+        if (completed) ShotMade?.Invoke(VpeShot.Ramp);
     }
+    private string BankName(int line) => line == 0 ? theme.firstBank : theme.secondBank;
     private bool CanScore() => initialized && Time.timeScale > 0f && !SceneTransition.IsPlaying &&
         (game.State == GameManager.GameState.Playing || game.State == GameManager.GameState.ReadyToLaunch);
 
@@ -398,10 +434,11 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
             score.AddBonus(config.automateBonus);
             audio?.Play(IndustriesSound.Bonus);
             foreach (var (target, _) in dropTargets) target.IsDropped = false;
-            game.ShowMessage(progress + "  AUTOMATE ARRÊTÉ  +" + config.automateBonus.ToString("N0"), 2.6f);
+            game.ShowMessage(progress + "  " + theme.bossDefeated + "  +" + config.automateBonus.ToString("N0"), 2.6f);
         }
-        else game.ShowMessage(progress + "  AUTOMATE TOUCHÉ", 1.3f);
+        else game.ShowMessage(progress + "  " + theme.bossHit, 1.3f);
         RefreshObjectives();
+        if (defeated) ShotMade?.Invoke(VpeShot.BossDefeated);
     }
 
     private void OnScoop(object sender, HitEventArgs e)
@@ -424,19 +461,21 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
                 startingMultiball = true;
                 ballSaverEnd = float.NegativeInfinity;
                 multiStarted = true;
-                game.ShowMessage("DOUBLE LIVRAISON · MULTIBALL", 2.5f);
+                game.ShowMessage(theme.multiballStart, 2.5f);
                 StartCoroutine(StartMultiball());
             }
             if (!AutomateActive && !multiStarted && !jackpot)
-                game.ShowMessage("LIVRAISON +" + bonus.ToString("N0"), 2f);
+                game.ShowMessage(string.Format(theme.delivered, bonus.ToString("N0")), 2f);
             RefreshObjectives();
         }
         if (jackpot)
         {
             score.AddBonus(config.multiballJackpot);
             audio?.Play(IndustriesSound.Bonus);
-            game.ShowMessage("JACKPOT +" + config.multiballJackpot.ToString("N0"), 2.2f);
+            game.ShowMessage(string.Format(theme.jackpot, config.multiballJackpot.ToString("N0")), 2.2f);
         }
+        ShotMade?.Invoke(VpeShot.Scoop);
+        if (multiStarted) ShotMade?.Invoke(VpeShot.MultiballStarted);
         if (!multiStarted) StartCoroutine(EjectScoop());
     }
 
@@ -453,7 +492,7 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
         startingMultiball = false;
         MultiballActive = served && liveBalls.Count >= 2;
         if (MultiballActive)
-            game.ShowMessage("MULTIBALL · VISEZ LE SCOOP", 2.6f);
+            game.ShowMessage(theme.multiballGoal, 2.6f);
         else if (liveBalls.Count == 0)
             LoseBall();
         RefreshObjectives();
@@ -466,7 +505,42 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
 
     private void KickScoopBall()
     {
-        if (scoop != null && scoop.HasBall()) scoop.Kick(config.scoopKickAngle, config.scoopKickSpeed);
+        if (scoop == null || !scoop.HasBall()) return;
+        var exit = NextWormholeExit();
+        if (exit != null)
+        {
+            // Trou de ver : la bille disparaît ici et renaît à la sortie. La nouvelle bille est créée
+            // d'abord, pour qu'aucune règle ne voie une table vide entre les deux.
+            player.BallManager.CreateBall(new WormholeSpawn(exit, wormholeSpeed), ballPrefab: ballPrefab);
+            scoop.DestroyBall(); // VPE libère aussi le scoop pour la prochaine bille
+            return;
+        }
+        scoop.Kick(config.scoopKickAngle, config.scoopKickSpeed);
+    }
+
+    private Transform NextWormholeExit()
+    {
+        if (wormholeExits == null || wormholeExits.Length == 0) return null;
+        var exit = wormholeExits[nextWormholeExit % wormholeExits.Length];
+        nextWormholeExit = (nextWormholeExit + 1) % wormholeExits.Length;
+        return exit;
+    }
+
+    private sealed class WormholeSpawn : VisualPinball.Engine.Game.IBallCreationPosition
+    {
+        private readonly VisualPinball.Engine.Math.Vertex3D position, velocity;
+        public WormholeSpawn(Transform exit, float speed)
+        {
+            // Repère du plateau : mètres côté Unity, unités VPX (Y vers le joueur) côté physique.
+            var playfield = exit.GetComponentInParent<PlayfieldComponent>().transform;
+            float scale = VisualPinball.Unity.Physics.ScaleInv;
+            var p = playfield.InverseTransformPoint(exit.position);
+            var v = playfield.InverseTransformDirection(exit.forward) * (speed * .01f); // par pas VPE de 10 ms
+            position = new VisualPinball.Engine.Math.Vertex3D(p.x / scale, -p.z / scale, p.y / scale);
+            velocity = new VisualPinball.Engine.Math.Vertex3D(v.x / scale, -v.z / scale, v.y / scale);
+        }
+        public VisualPinball.Engine.Math.Vertex3D GetBallCreationPosition() => position;
+        public VisualPinball.Engine.Math.Vertex3D GetBallCreationVelocity() => velocity;
     }
     private void Serve()
     {
@@ -478,6 +552,7 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
     private void ResetForNewGame()
     {
         StopAllCoroutines();
+        rampPassage.Clear();
         serveRoutine = null;
         startingMultiball = false;
         MultiballActive = false;
@@ -594,9 +669,23 @@ public class IndustriesVpeGame : MonoBehaviour, IGamelogicEngine
             game.StateChanged -= OnState;
         }
         cabinet?.Dispose();
+        if (ownsTheme && theme != null) Destroy(theme);
         if (ReferenceEquals(NativeInputManager.ConfiguredBindings, tableNativeBindings))
             NativeInputManager.ConfiguredBindings = previousNativeBindings;
     }
+
+    /// <summary>Reconnaît une même bille à l'entrée puis à la sortie de la rampe commune.</summary>
+    private sealed class RampPassage
+    {
+        private readonly Dictionary<int, float> entered = new Dictionary<int, float>();
+        public bool Track(bool entry, int ball, float now, float limit)
+        {
+            if (entry) { entered[ball] = now; return false; }
+            return entered.Remove(ball, out float start) && now - start <= limit;
+        }
+        public void Clear() => entered.Clear();
+    }
+
     public void Switch(string id, bool closed) => OnSwitchChanged?.Invoke(this, new SwitchEventArgs2(id, closed));
     public void SetCoil(string id, bool enabled) => OnCoilChanged?.Invoke(this, new CoilEventArgs(id, enabled));
     public void SetLamp(string id, float value, bool isCoil = false, LampSource source = LampSource.Lamp)

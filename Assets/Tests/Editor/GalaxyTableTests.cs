@@ -13,43 +13,63 @@ public sealed class GalaxyTableTests
     private static readonly Type MainMenuControllerType =
         Type.GetType("MainMenuController, Assembly-CSharp", throwOnError: true);
 
-    private static readonly MethodInfo DefaultMissionsForMethod =
-        MissionManagerType.GetMethod("DefaultMissionsFor", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+    private static readonly Type VoyageType = Type.GetType("GalaxyVoyage, Assembly-CSharp", throwOnError: true);
+    private static readonly Type ShotType = Type.GetType("GalaxyShot, Assembly-CSharp", throwOnError: true);
 
     private static readonly string ProjectRoot = Directory.GetParent(Application.dataPath).FullName;
 
     [Test]
-    public void GalaxieProposeSeptMissionsThematiques()
+    public void LOdysseeEnchaineSeptEtapesPuisRecommence()
     {
-        Array missions = MissionsFor("Galaxie");
+        object voyage = NewVoyage();
+        var steps = (Array)VoyageType.GetField("Steps").GetValue(null);
+        string[] names = steps.Cast<object>().Select(s => (string)Value(s, "Name")).ToArray();
+        CollectionAssert.AreEqual(new[]
+        {
+            "DÉCOLLAGE", "CONSTELLATION", "PLUIE D'ÉTOILES", "COMÈTE DE FEU", "TROU DE VER", "SUPERNOVA", "TROU NOIR"
+        }, names);
 
-        Assert.AreEqual(7, missions.Length);
-        Assert.AreEqual("DÉCOLLAGE", Field(missions, 0, "nom"));
-        Assert.AreEqual("CONSTELLATION", Field(missions, 1, "nom"));
-        Assert.AreEqual("PLUIE D'ÉTOILES", Field(missions, 2, "nom"));
-        Assert.AreEqual("COMÈTE DE FEU", Field(missions, 3, "nom"));
-        Assert.AreEqual("TROU DE VER", Field(missions, 4, "nom"));
-        Assert.AreEqual("SUPERNOVA", Field(missions, 5, "nom"));
-        Assert.AreEqual("TROU NOIR", Field(missions, 6, "nom"));
+        Assert.IsFalse(Register(voyage, "BlackHole"), "Un coup d'une étape future ne compte pas d'avance.");
+        foreach (object step in steps)
+        {
+            string shot = Value(step, "Shot").ToString();
+            for (int hit = 1; hit < (int)Value(step, "Required"); hit++)
+                Assert.IsFalse(Register(voyage, shot), shot + " validé trop tôt.");
+            Assert.IsTrue(Register(voyage, shot), shot + " doit terminer son étape.");
+        }
 
-        Assert.AreEqual(2, Field(missions, 1, "multiplicateur"));
-        Assert.AreEqual("Serie", Field(missions, 2, "but").ToString());
-        Assert.AreEqual("TopLanes", Field(missions, 2, "cible"));
-        Assert.AreEqual("Spinner", Field(missions, 3, "but").ToString());
-        Assert.AreEqual(3, Field(missions, 3, "quantite"));
-        Assert.AreEqual("Portail", Field(missions, 4, "but").ToString());
-        Assert.AreEqual(2, Field(missions, 4, "quantite"));
-        Assert.AreEqual("Supernova", Field(missions, 5, "but").ToString());
-        Assert.AreEqual(1, Field(missions, 5, "quantite"));
-        Assert.AreEqual(true, Field(missions, 5, "debloqueLeBoss"));
-        Assert.AreEqual("Ramp_Vosges_In", Field(missions, 0, "cible"));
-        Assert.AreEqual("Boss_ProjetFinal", Field(missions, 6, "cible"));
+        Assert.AreEqual(1, Value(voyage, "Voyages"));
+        Assert.AreEqual(0, Value(voyage, "StepIndex"), "L'odyssée recommence après le trou noir.");
+    }
+
+    [Test]
+    public void QuatrePlanetesDeclenchentUneSupernovaLimiteeDansLeTemps()
+    {
+        object voyage = NewVoyage();
+        Assert.AreEqual("Charged", HitPlanet(voyage, 0, 0f));
+        Assert.AreEqual("Ignored", HitPlanet(voyage, 0, 0f), "Une planète déjà alignée ne compte qu'une fois.");
+        Assert.AreEqual("Charged", HitPlanet(voyage, 1, 0f));
+        Assert.AreEqual("Charged", HitPlanet(voyage, 2, 0f));
+        Assert.AreEqual("Aligned", HitPlanet(voyage, 3, 1f));
+        Assert.AreEqual("Supernova", HitPlanet(voyage, 0, 12.9f));
+        Assert.AreEqual("Charged", HitPlanet(voyage, 0, 13f), "La supernova s'arrête au bout de douze secondes.");
+    }
+
+    [Test]
+    public void LesQuatreCouloirsSontNecessairesPuisSeReinitialisent()
+    {
+        object voyage = NewVoyage();
+        MethodInfo pass = VoyageType.GetMethod("PassLane");
+        bool Pass(int lane) => (bool)pass.Invoke(voyage, new object[] { lane });
+        Assert.IsFalse(Pass(0)); Assert.IsFalse(Pass(0)); Assert.IsFalse(Pass(1)); Assert.IsFalse(Pass(2));
+        Assert.IsTrue(Pass(3));
+        Assert.AreEqual(0, Value(voyage, "LaneMask"));
     }
 
     [Test]
     public void VosgesManiaConserveSonParcours()
     {
-        Array missions = MissionsFor("VosgesMania");
+        Array missions = VosgesMissions();
 
         Assert.AreEqual(7, missions.Length);
         Assert.AreEqual("DÉCOUVERTE DU CAMPUS", Field(missions, 0, "nom"));
@@ -70,40 +90,47 @@ public sealed class GalaxyTableTests
         string menu = ReadProjectFile("Assets/Scenes/MainMenu.unity");
         StringAssert.Contains("m_Name: Btn_Galaxy", menu);
         StringAssert.Contains("m_MethodName: PlayGalaxy", menu);
-        StringAssert.Contains("galaxyScene: Galaxie", menu);
+        StringAssert.Contains("galaxyScene: GalaxieHorizon", menu);
 
         string buildSettings = ReadProjectFile("ProjectSettings/EditorBuildSettings.asset");
-        StringAssert.Contains("Assets/Scenes/Galaxie.unity", buildSettings);
-        StringAssert.Contains("Assets/Scenes/Galaxie.unity", ReadProjectFile("Assets/Editor/BuildWebGL.cs"));
+        StringAssert.Contains("Assets/Scenes/GalaxieHorizon.unity", buildSettings);
+        StringAssert.Contains("Assets/Scenes/GalaxieHorizon.unity", ReadProjectFile("Assets/Editor/BuildWebGL.cs"));
     }
 
     [Test]
-    public void SceneGalaxieEstCompleteEtThematisee()
+    public void SceneGalaxieReposeSurIndustries()
     {
         string scene = ReadProjectFile("Assets/Scenes/Galaxie.unity");
-        StringAssert.Contains("GalaxieCenterpiece", scene);
-        StringAssert.Contains("m_Name: PinballTable", scene);
-        StringAssert.Contains("m_Name: MissionManager", scene);
-        StringAssert.Contains("m_Name: GameManager", scene);
+        foreach (string script in new[] { "IndustriesVpeGame", "GalaxyOdyssey", "GalaxyCosmetic", "BackglassDisplay" })
+            StringAssert.Contains(ReadMetaGuid("Assets/Scripts/" + script + ".cs.meta"), scene, script + " absent de Galaxie.");
+        foreach (string asset in new[]
+                 {
+                     "Generated/Galaxie/GalaxiePlayfield_Mat.mat", "Generated/Galaxie/GalaxieSky_Mat.mat",
+                     "Generated/Galaxie/GalaxieTheme.asset", "Generated/Galaxie/GalaxieTrouNoir.prefab",
+                     "Audio/Galaxie/AmbianceGalaxie.wav"
+                 })
+            StringAssert.Contains(ReadMetaGuid("Assets/" + asset + ".meta"), scene, asset + " non utilisé.");
 
-        string cosmeticGuid = ReadMetaGuid("Assets/Scripts/GalaxyCosmetic.cs.meta");
-        StringAssert.Contains(cosmeticGuid, scene, "La scène Galaxie doit porter l'animation décorative.");
-        StringAssert.Contains("GalaxieMechanics", scene, "La scène Galaxie doit porter ses mécaniques originales.");
-        StringAssert.Contains(ReadMetaGuid("Assets/Scripts/GalaxySupernova.cs.meta"), scene,
-            "La scène Galaxie doit porter l'alignement des soleils et la supernova.");
-        StringAssert.Contains(ReadMetaGuid("Assets/Scripts/GalaxyWormhole.cs.meta"), scene,
-            "La scène Galaxie doit porter le trou de ver.");
-        StringAssert.Contains(ReadMetaGuid("Assets/Scripts/GalaxyCometTracker.cs.meta"), scene,
-            "La scène Galaxie doit relier le spinner à la comète de feu.");
-        StringAssert.Contains(ReadMetaGuid("Assets/Generated/Galaxie/GalaxiePlayfield_Mat.mat.meta"), scene,
-            "La scène Galaxie doit utiliser le matériau d'art spatial.");
-        StringAssert.Contains(ReadMetaGuid("Assets/Generated/Galaxie/GalaxieSky_Mat.mat.meta"), scene,
-            "La scène Galaxie doit utiliser le ciel spatial.");
-        StringAssert.Contains(ReadMetaGuid("Assets/Audio/Galaxie/AmbianceGalaxie.wav.meta"), scene,
-            "La scène Galaxie doit jouer sa propre ambiance musicale.");
-        Assert.AreNotEqual(ReadProjectFile("Assets/Scenes/VosgesMania.unity"), scene,
-            "Galaxie ne doit pas être une simple copie inchangée de VosgesMania.");
+        // Ni l'ancienne base Vosges Mania, ni les machines de l'atelier.
+        foreach (string name in new[] { "PinballTable", "MissionManager", "QualityScenery", "KineticWorkshop", "MiniatureScenery" })
+            StringAssert.DoesNotContain("m_Name: " + name + "\n", scene.Replace("\r", ""), name + " ne doit plus être dans Galaxie.");
+    }
 
+    [Test]
+    public void IndustriesGardeSonVocabulaire()
+    {
+        // Le thème est propre à Galaxie : Industries n'en référence aucun.
+        string scene = ReadProjectFile("Assets/Scenes/Industries.unity");
+        StringAssert.DoesNotContain(ReadMetaGuid("Assets/Generated/Galaxie/GalaxieTheme.asset.meta"), scene);
+        var theme = ScriptableObject.CreateInstance(Type.GetType("VpeTableTheme, Assembly-CSharp", true));
+        Assert.AreEqual("DOUBLE LIVRAISON · MULTIBALL", Value(theme, "multiballStart"));
+        Assert.AreEqual("AUTOMATE ARRÊTÉ", Value(theme, "bossDefeated"));
+        UnityEngine.Object.DestroyImmediate(theme);
+    }
+
+    [Test]
+    public void AssetsGalaxiePresents()
+    {
         foreach (string asset in new[]
                  {
                      "Assets/Art/Galaxie/GalaxiePlayfield.png",
@@ -123,11 +150,19 @@ public sealed class GalaxyTableTests
         }
     }
 
-    private static Array MissionsFor(string sceneName)
-    {
-        Assert.IsNotNull(DefaultMissionsForMethod, "MissionManager.DefaultMissionsFor doit exister.");
-        return (Array)DefaultMissionsForMethod.Invoke(null, new object[] { sceneName });
-    }
+    private static object NewVoyage() => Activator.CreateInstance(VoyageType, 12f);
+
+    private static bool Register(object voyage, string shot) =>
+        (bool)VoyageType.GetMethod("Register").Invoke(voyage, new[] { Enum.Parse(ShotType, shot), null });
+
+    private static string HitPlanet(object voyage, int index, float now) =>
+        VoyageType.GetMethod("HitPlanet").Invoke(voyage, new object[] { index, now }).ToString();
+
+    private static object Value(object target, string name) =>
+        target.GetType().GetProperty(name)?.GetValue(target) ?? target.GetType().GetField(name).GetValue(target);
+
+    private static Array VosgesMissions() => (Array)MissionManagerType
+        .GetMethod("ValeursParDefaut", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
 
     private static object Field(Array missions, int index, string fieldName)
     {
